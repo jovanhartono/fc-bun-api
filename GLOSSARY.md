@@ -126,6 +126,20 @@ A multi-store shop that cleans, restores and repairs footwear, bags, hats and lu
 
 **Goodwill voucher**: A favour staff give an unhappy Customer outside the system. Not a Voucher.
 
+### Membership
+
+**Member**: A Customer who has proven their phone number is theirs with a Phone code. Joining is free and anyone may join, even before a first Order. _Avoid_: Account, subscriber, loyalty customer
+
+**Tier**: A Member's level, Silver, Gold or Black, which follows their Tier spend and sets how many Points they earn. _Avoid_: Level, rank, status, grade
+
+**Tier spend**: What a Member paid for Services in the last 12 months, minus refunds. Unlike Lifetime spend it leaves out Products, Delivery fees and anything covered by Points or a Birthday reward. _Avoid_: Qualifying spend, annual spend, Lifetime spend
+
+**Points**: A Member's balance, earned as a share of the money they pay for Services. One Point takes one Rupiah off the Services on a later Order. _Avoid_: Credit, wallet, coins, balance (on its own), cashback (customer copy only)
+
+**Birthday reward**: A fixed amount off the Services on one Order, given to a Member once a year and usable for 30 days from their birthday. Not a Voucher: it has no code and belongs to that one Member. _Avoid_: Birthday voucher, birthday gift, birthday points
+
+**Phone code**: A six-digit code sent to a phone number over WhatsApp, which the holder types or reads out to prove the number is theirs. Not the Pickup code, which proves an Order is theirs. _Avoid_: PIN, password, verification link
+
 ### Photos
 
 **Drop-off photo**: The one photo per Order taken at the counter at intake, proving who handed over what.
@@ -165,5 +179,7 @@ A multi-store shop that cleans, restores and repairs footwear, bags, hats and lu
 **Queue**: The list of Items waiting for work at a Store, priority first and then oldest first. Filtered by Category, an Item with Services in two Categories shows on both.
 
 **Counter**: The screen showing one Store's state right now, for everyone who works there: waiting work and the ready estimate per Category, Orders ready for pickup waiting for their Customer, and the Complaints and QC rejects still pending. The Day close sits beside it. _Avoid_: Dashboard (Home only launches pages), Today page
+
+**Member page**: The public page where a Customer joins and a Member sees their Tier, Points and Birthday reward, signed in with a Phone code. _Avoid_: Customer portal, account page, profile (that is a User's page)
 
 **Aging queue**: A report listing every OrderService not yet picked up, cancelled or refunded, oldest first.
