@@ -36,7 +36,8 @@ coverage
 .playwright-cli
 
 # Claude local config / personal notes
-.claude/
+.claude/*
+!.claude/skills/
 .claude.local.md
 
 # Codex migration artifacts
