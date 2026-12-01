@@ -1,0 +1,915 @@
+<!doctype html>
+<html lang="en" data-hero="shelf" data-work="compact" data-stores="rows" data-how="item" data-svc="scroll" data-mem="list">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fresclean · Landing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500&family=Newsreader:ital,opsz,wght@1,6..72,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #ffffff; --ink: #0a0a0a; --soft: #757575; --faint: #b0b0b0; --line: #e5e5e5;
+    --sans: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
+    --serif: "Newsreader", Georgia, serif;
+    --pad: 40px;
+    --gap: 40px;
+    --sec: 200px;
+  }
+  @media (max-width: 860px) { :root { --pad: 20px; --gap: 20px; --sec: 112px; } }
+
+  * { box-sizing: border-box; }
+  html { overflow-x: clip; scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 14px/1.55 var(--sans); letter-spacing: .005em; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+  img { display: block; max-width: 100%; }
+  a { color: inherit; }
+  h1, h2, h3, p, figure, ul, ol, dl, dd { margin: 0; padding: 0; font-weight: inherit; }
+  ul, ol { list-style: none; }
+  button { font: inherit; color: inherit; letter-spacing: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  :focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
+  .wrap { max-width: 1360px; margin: 0 auto; padding: 0 var(--pad); }
+  .soft { color: var(--soft); }
+  .small { font-size: 13px; color: var(--soft); }
+  .link { text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: var(--faint); text-underline-offset: 5px; transition: text-decoration-color .25s; }
+  .link:hover { text-decoration-color: var(--ink); }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; height: 46px; padding: 0 26px; border: 1px solid var(--ink); font: 500 13px/1 var(--sans); letter-spacing: .02em; text-decoration: none; white-space: nowrap; transition: background .25s, color .25s; }
+  .btn.solid { background: var(--ink); color: #fff; }
+  /* Hover looks are for a mouse only: on a phone a tapped button would keep its hover look until something else is tapped. */
+  @media (hover: hover) {
+    .btn.solid:hover { background: #fff; color: var(--ink); }
+    .btn:not(.solid):hover { background: var(--ink); color: #fff; }
+  }
+
+  /* Header */
+  .top { display: flex; align-items: center; justify-content: space-between; height: 76px; }
+  .top img { height: 24px; width: auto; }
+  .top ul { display: flex; gap: 36px; font-size: 13px; }
+  .top a { text-decoration: none; }
+  .top nav a { transition: color .2s; }
+  @media (hover: hover) { .top nav:hover a:not(:hover) { color: var(--faint); } }
+  @media (max-width: 860px) { .top { height: 60px; } .top img { height: 20px; } .top li:not(.keep) { display: none; } }
+
+  /* The pass: the after layer comes in from the left behind a soft edge and the before layer leaves ahead of it.
+     --p runs 0 (before) to 1 (after), --f is the width of the soft edge. Only transforms move. */
+  .ba { --p: 0; }
+  .pass { --f: .24; position: relative; overflow: hidden; }
+  .pass-layer { position: absolute; top: 0; bottom: 0; width: calc(100% * (1 + var(--f))); will-change: transform; }
+  .pass-layer > * { position: absolute; top: 0; left: 0; width: calc(100% / (1 + var(--f))); height: 100%; will-change: transform; }
+  .pass img { pointer-events: none; user-select: none; -webkit-user-drag: none; filter: drop-shadow(0 16px 18px rgba(0,0,0,.13)); }
+  .pass-after { left: 0; transform: translateX(calc((var(--p) - 1) * 100%)); -webkit-mask-image: linear-gradient(90deg, #000 calc(100% / (1 + var(--f))), transparent 100%); mask-image: linear-gradient(90deg, #000 calc(100% / (1 + var(--f))), transparent 100%); }
+  .pass-after > * { transform: translateX(calc((1 - var(--p)) * (1 + var(--f)) * 100%)); }
+  .pass-before { left: calc(var(--f) * -100%); transform: translateX(calc(var(--p) * 100%)); -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 calc(var(--f) / (1 + var(--f)) * 100%)); mask-image: linear-gradient(90deg, transparent 0, #000 calc(var(--f) / (1 + var(--f)) * 100%)); }
+  .pass-before > * { transform: translateX(calc((var(--f) - var(--p) * (1 + var(--f))) * 100%)); }
+
+  /* Hero */
+  .hero { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; }
+  .hero-foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 24px var(--gap); padding: 28px 0 36px; }
+  .hero h1 { font: 400 19px/1.4 var(--sans); letter-spacing: -.01em; max-width: 30em; text-wrap: pretty; }
+  .actions { display: flex; gap: 10px; }
+  @media (max-width: 860px) {
+    .hero-foot { grid-template-columns: 1fr; padding: 20px 0 28px; }
+    .hero h1 { font-size: 17px; }
+    .actions .btn { flex: 1; padding: 0 8px; }
+  }
+
+  /* Sections */
+  .sec { padding-top: var(--sec); scroll-margin-top: calc(var(--sec) / -2); }
+  .sec-head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 20px var(--gap); align-items: end; margin-bottom: 72px; }
+  .sec h2 { font: 300 clamp(40px, 6.2vw, 84px)/1 var(--sans); letter-spacing: -.045em; }
+  .sec-head p { max-width: 380px; color: var(--soft); justify-self: end; padding-bottom: 8px; }
+  .sec h2 em { font: italic 300 1.08em/1 var(--serif); letter-spacing: -.035em; }
+  .label { display: block; font-size: 13px; color: var(--soft); }
+  @media (max-width: 860px) {
+    .sec-head { grid-template-columns: 1fr; margin-bottom: 40px; }
+    .sec-head p { justify-self: start; max-width: none; padding-bottom: 0; }
+  }
+
+  /* Before and after */
+  .work-stage { max-width: 760px; margin: 0 auto; }
+  .stack { position: relative; aspect-ratio: 4 / 3; cursor: ew-resize; touch-action: pan-y; }
+  .stack .pass { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity .5s, visibility 0s .5s; }
+  .stack .pass.on { opacity: 1; visibility: visible; transition-delay: 0s; }
+  .stack img { object-fit: contain; }
+  .front { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  .front span { position: absolute; inset: 0; background: linear-gradient(transparent 6%, #cfcfcf 30%, #cfcfcf 70%, transparent 94%) left / 1px 100% no-repeat; transform: translateX(calc(var(--p) * 124% - 12%)); will-change: transform; }
+  .bar { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 24px; margin-top: 12px; }
+  .bar button { font: italic 300 34px/1 var(--serif); letter-spacing: -.02em; color: var(--faint); padding: 6px 0; transition: color .35s; }
+  .ba[data-state="before"] .word-before, .ba[data-state="after"] .word-after { color: var(--ink); }
+  .bar-track { position: relative; height: 1px; background: var(--line); }
+  .bar-dot { position: absolute; inset: 0; transform: translateX(calc(var(--p) * 100%)); will-change: transform; }
+  .bar-dot::after { content: ""; position: absolute; left: -3px; top: -3px; width: 7px; height: 7px; border-radius: 50%; background: var(--ink); }
+  .work-info { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px var(--gap); margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--line); }
+  .work-name { font: 400 19px/1.3 var(--sans); letter-spacing: -.01em; min-height: 1.3em; }
+  .work-note { margin-top: 4px; color: var(--soft); min-height: 3.1em; max-width: 340px; }
+  .picker { display: flex; flex-wrap: wrap; gap: 6px 24px; justify-content: flex-end; align-content: start; }
+  .picker button { color: var(--faint); padding: 2px 0; border-bottom: 1px solid transparent; transition: color .25s, border-color .25s; }
+  @media (hover: hover) { .picker button:hover { color: var(--ink); } }
+  .picker button[aria-pressed="true"] { color: var(--ink); border-color: var(--ink); }
+  @media (max-width: 860px) {
+    .stack { aspect-ratio: 1; }
+    .bar { gap: 16px; }
+    .bar button { font-size: 26px; }
+    .work-info { grid-template-columns: 1fr; margin-top: 32px; }
+    .picker { justify-content: flex-start; }
+    .work-note { max-width: none; min-height: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { .stack .pass, .bar button { transition: none; } }
+
+  /* Services: each group is one large line of running text */
+  .svc { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 10fr); gap: 12px var(--gap); padding: 36px 0 44px; border-top: 1px solid var(--line); }
+  .svc:last-child { border-bottom: 1px solid var(--line); }
+  .svc h3 { padding-top: 12px; font-size: 13px; color: var(--soft); }
+  .svc ul { font: 300 clamp(26px, 3.5vw, 46px)/1.22 var(--sans); letter-spacing: -.035em; text-wrap: balance; }
+  .svc li { display: inline; }
+  .svc a { text-decoration: none; }
+  .svc li:not(:last-child)::after { content: ", "; color: var(--faint); }
+  @media (max-width: 860px) { .svc { grid-template-columns: 1fr; padding: 24px 0 32px; } .svc h3 { padding-top: 0; } }
+
+  /* Steps */
+  .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px var(--gap); }
+  .steps li { padding-top: 24px; border-top: 1px solid var(--ink); }
+  .steps h3 { font: 400 22px/1.2 var(--sans); letter-spacing: -.025em; }
+  .steps p { margin-top: 12px; color: var(--soft); max-width: 260px; }
+  @media (max-width: 860px) { .steps { grid-template-columns: 1fr; gap: 28px; } .steps li { padding-top: 16px; } .steps p { max-width: none; margin-top: 6px; } }
+
+  /* Membership */
+  .soon { display: inline-block; margin-bottom: 20px; padding: 5px 12px; border: 1px solid var(--line); border-radius: 999px; font-size: 12px; color: var(--soft); }
+  /* Three Member cards in a deck on the left; the Tier chosen on the right comes to the front. */
+  .mem { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 56px var(--gap); align-items: center; }
+  .deck { position: relative; width: min(84%, 470px); aspect-ratio: 1.586; margin-top: 15%; perspective: 1200px; }
+  .mcard { position: absolute; inset: 0; cursor: pointer; transition: translate .7s cubic-bezier(.3,.7,.2,1), rotate .7s cubic-bezier(.3,.7,.2,1), scale .7s cubic-bezier(.3,.7,.2,1), z-index 0s .2s; }
+  .mcard[data-pos="0"] { z-index: 3; }
+  .mcard[data-pos="1"] { z-index: 2; translate: 7% -12%; rotate: 4deg; scale: .95; }
+  .mcard[data-pos="2"] { z-index: 1; translate: 14% -24%; rotate: 8deg; scale: .9; }
+  .mface { position: absolute; inset: 0; display: grid; grid-template: auto 1fr auto / 1fr auto; padding: 7%; overflow: hidden; border-radius: 4.2% / 6.6%; container-type: inline-size; box-shadow: var(--rim); transition: transform .35s ease-out; }
+  .mcard[data-pos="0"] .mface { transform: rotateX(calc(var(--ry, 0) * 1deg)) rotateY(calc(var(--rx, 0) * 1deg)); }
+  /* The light that follows the mouse across the front card. */
+  .mface::after { content: ""; position: absolute; inset: 0; background: linear-gradient(112deg, transparent 32%, rgba(255,255,255,.5) 49%, transparent 64%) calc(100% - var(--mx, 34) * 1%) 0 / 240% 100%; mix-blend-mode: soft-light; pointer-events: none; }
+  :root {
+    /* Brushed metal: a fine grain over bands of light that fan out from below the card, as on a machined metal card. */
+    /* Matte metal: a fine speckle over a soft fall of light. */
+    --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.15' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+    --silver: var(--noise), linear-gradient(165deg, #eceded, #d6d8da 45%, #c3c5c9);
+    --gold: var(--noise), linear-gradient(165deg, #d6b461, #b9943f 45%, #94722a);
+    --onyx: var(--noise), linear-gradient(165deg, #2c2c2f, #18181a 45%, #0b0b0c);
+    /* The card's thickness: light on the top edge, the metal's side showing under the bottom edge, then its shadow on the page. */
+    --rim: inset 0 1px 0 rgba(255,255,255,.6), inset 0 0 0 1px rgba(255,255,255,.12), inset 0 -1px 0 rgba(0,0,0,.2), 0 2px 0 -.5px rgba(0,0,0,.42), 0 44px 60px -34px rgba(0,0,0,.5), 0 14px 22px -14px rgba(0,0,0,.22);
+  }
+  /* Lettering pressed into the metal: dark ink with a line of light under it. */
+  .mcard[data-tier="silver"] .mface { color: rgba(0,0,0,.74); text-shadow: 0 1px 0 rgba(255,255,255,.7); background: var(--silver); }
+  .mcard[data-tier="gold"] .mface { color: rgba(56,36,0,.84); text-shadow: 0 1px 0 rgba(255,241,196,.75); background: var(--gold); }
+  .mcard[data-tier="black"] .mface { color: #dcdce0; text-shadow: 0 -1px 0 rgba(0,0,0,.9); background: var(--onyx); }
+  .mface img { width: 28%; height: auto; mix-blend-mode: multiply; }
+  .mcard[data-tier="black"] img { filter: invert(1); mix-blend-mode: screen; }
+  .mface span { font-size: 2.4cqw; letter-spacing: .2em; text-transform: uppercase; opacity: .62; }
+  .mface span:last-child { grid-row: 3; grid-column: 2; align-self: end; }
+  .mface strong { grid-row: 3; align-self: end; font: 500 3.5cqw/1 var(--sans); letter-spacing: .26em; text-transform: uppercase; }
+  /* The engraving, drawn by the page script. Each line is drawn twice a hair apart, dark over light, so it reads as cut into the metal. */
+  .mart { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; fill: none; stroke-width: .7; pointer-events: none; }
+  .mart .hi { stroke: rgba(255,255,255,.36); }
+  .mart .lo { stroke: rgba(0,0,0,.13); }
+  .mcard[data-tier="black"] .mart .hi { stroke: rgba(255,255,255,.1); }
+  .mcard[data-tier="black"] .mart .lo { stroke: rgba(0,0,0,.75); }
+
+  .tier { padding: 22px 0 26px; border-top: 1px solid var(--line); }
+  .tier:last-child { border-bottom: 1px solid var(--line); }
+  .tier h3 button { width: 100%; text-align: left; font: 300 clamp(34px, 4vw, 52px)/1 var(--sans); letter-spacing: -.045em; }
+  .tier dl { margin-top: 16px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px var(--gap); }
+  .tier dt { font-size: 13px; color: var(--soft); }
+  .tier :is(button, dt, dd) { transition: color .4s; }
+  .tier:not([data-on]) :is(button, dt, dd) { color: #c6c6c6; }
+  @media (max-width: 860px) {
+    .mem { grid-template-columns: 1fr; gap: 40px; }
+    .deck { width: 80%; margin-top: 20%; }
+    .tier { padding: 16px 0 18px; }
+    .tier dl { grid-template-columns: 1fr; gap: 0; margin-top: 10px; }
+    .tier dl > div { display: flex; justify-content: space-between; gap: 16px; padding: 4px 0; }
+  }
+  /* Membership: the Tier names as large rows, like Find a Store; the card of the row under the mouse floats beside it. */
+  [data-mem="list"] .mem { display: block; position: relative; }
+  [data-mem="list"] .tier { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--gap); align-items: end; padding: 26px 0 30px; border-top: 1px solid var(--ink); }
+  [data-mem="list"] .tier:last-child { border-bottom: 1px solid var(--ink); }
+  [data-mem="list"] .tier h3 button { font-size: clamp(56px, 8vw, 112px); }
+  [data-mem="list"] .tier dl { margin: 0 0 10px; }
+  /* The card keeps to the empty middle of the row, between the name and the facts: it follows the mouse up and down and only drifts a little sideways. */
+  [data-mem="list"] .deck { position: absolute; z-index: 5; left: calc(33% + var(--cx, 0) * 1px); top: calc(var(--cy, 0) * 1px); width: clamp(200px, 22vw, 280px); margin: 0; translate: 0 -50%; pointer-events: none; transition: left .35s cubic-bezier(.2,.7,.2,1), top .35s cubic-bezier(.2,.7,.2,1); }
+  [data-mem="list"] .mcard { translate: none; rotate: -4deg; scale: 1; transition: opacity .25s; }
+  [data-mem="list"] .mcard:not([data-pos="0"]) { opacity: 0; }
+  /* The floating card needs a mouse. Without one (a phone, or a tablet of any width) the card sits above the rows and a tap on a row changes it. */
+  @media (min-width: 861px) and (hover: hover) { [data-mem="list"] .mem:not(:hover) .mcard { opacity: 0; } }
+  @media (max-width: 860px), (hover: none) {
+    [data-mem="list"] .deck { position: relative; left: 0; top: 0; width: min(78%, 340px); margin-bottom: 32px; translate: none; }
+  }
+
+  @media (max-width: 860px) {
+    [data-mem="list"] .tier { grid-template-columns: 1fr; gap: 0; padding: 16px 0 18px; }
+    [data-mem="list"] .tier h3 button { font-size: 48px; }
+    [data-mem="list"] .tier dl { margin: 10px 0 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { .mcard, .mface, .tier :is(button, dt, dd) { transition: none !important; } }
+
+  /* Track */
+  .track { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 24px var(--gap); align-items: end; }
+  .track label { display: block; font-size: 13px; color: var(--soft); }
+  .track input { width: 100%; height: 56px; padding: 0; border: 0; border-bottom: 1px solid var(--ink); border-radius: 0; background: transparent; color: var(--ink); font: 300 26px var(--sans); letter-spacing: -.02em; }
+  .track input:focus { outline: none; border-bottom-width: 2px; }
+  .track .btn { height: 56px; padding: 0 36px; }
+  @media (max-width: 700px) { .track { grid-template-columns: 1fr; gap: 28px; } }
+
+  footer.wrap { margin-top: var(--sec); padding-bottom: 12px; }
+  .foot-base { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; color: var(--soft); }
+  /* Each icon sits in a 44px target; the last one is pulled right so its glyph lines up with the page edge. */
+  .foot-social { display: flex; margin-right: -12px; }
+  .foot-social a { display: grid; place-items: center; width: 44px; height: 44px; color: var(--ink); transition: color .2s; }
+  @media (hover: hover) { .foot-social a:hover { color: var(--soft); } }
+  .foot-social svg { width: 20px; height: 20px; }
+
+  /* Before and after: a smaller stage and no serif words in the heading. */
+  [data-work="compact"] #work h2 em { font: inherit; letter-spacing: inherit; }
+  [data-work="compact"] .work-stage { max-width: 440px; }
+  [data-work="compact"] .bar button { font-size: 20px; }
+  [data-work="compact"] .work-info { margin-top: 28px; }
+
+  /* Stores: numbered ruled rows that turn black and open into a black panel. The page script builds them from the list of Stores. */
+  :root { interpolate-size: allow-keywords; }
+  .stores-rows { display: none; margin-inline: calc(var(--pad) * -1); border-top: 1px solid var(--ink); }
+  [data-stores="rows"] .stores-rows { display: block; }
+  [data-stores="rows"] ul.stores { display: none; }
+  .stores-rows details { border-bottom: 1px solid var(--ink); }
+  .stores-rows details::details-content { block-size: 0; overflow: clip; transition: block-size .55s cubic-bezier(.3,.7,.2,1), content-visibility .55s allow-discrete; }
+  .stores-rows details[open]::details-content { block-size: auto; }
+  .stores-rows summary { display: grid; grid-template-columns: clamp(36px, 7vw, 110px) minmax(0, 1fr) auto; align-items: baseline; gap: 12px; padding: 20px var(--pad); cursor: pointer; list-style: none; transition: background .3s, color .3s; }
+  .stores-rows summary::-webkit-details-marker { display: none; }
+  .stores-rows details[open] summary { background: var(--ink); color: #fff; }
+  /* Mouse only: on a phone a row that was tapped shut would stay black. */
+  @media (hover: hover) {
+    .stores-rows summary:hover { background: var(--ink); color: #fff; }
+    .stores-rows summary:hover h3 { transform: translateX(10px); }
+  }
+  .stores-rows .num { font: italic 300 18px/1 var(--serif); }
+  .stores-rows h3 { font: 300 clamp(28px, 3.6vw, 48px)/1.05 var(--sans); letter-spacing: -.04em; transition: transform .45s cubic-bezier(.3,.7,.2,1); }
+  .stores-rows .meta { font-size: 13px; text-align: right; }
+  .row-panel { display: grid; grid-template-columns: clamp(36px, 7vw, 110px) minmax(0, 1fr) minmax(0, 1fr) auto; gap: 12px; padding: 12px var(--pad) 40px; background: var(--ink); color: #fff; }
+  .row-panel > :first-child { grid-column: 2; }
+  .row-panel address { font-style: normal; max-width: 300px; }
+  .row-panel .note { color: #a3a3a3; max-width: 300px; }
+  .row-panel .links { display: flex; gap: 20px; align-self: start; }
+  .row-panel .link { text-decoration-color: #777; }
+  .row-panel .link:hover { text-decoration-color: #fff; }
+  @media (max-width: 860px) {
+    .stores-rows summary { padding: 16px var(--pad); }
+    .stores-rows .meta { font-size: 12px; }
+    .row-panel { grid-template-columns: clamp(36px, 7vw, 110px) minmax(0, 1fr); padding-bottom: 28px; }
+    .row-panel > * { grid-column: 2; }
+  }
+  @media (prefers-reduced-motion: reduce) { .stores-rows details::details-content, .stores-rows h3 { transition: none; } }
+
+  /* Hero: the sentence, with a row of finished Items above it. */
+  :root:not([data-hero="word"]) .hero-foot { flex: 1; grid-template-columns: 1fr; align-content: end; gap: 40px; padding: 32px 0 48px; }
+  :root:not([data-hero="word"]) .hero h1 { font: 300 clamp(40px, 7.4vw, 108px)/.98 var(--sans); letter-spacing: -.05em; max-width: none; }
+  .hero-shelf { display: none; }
+  [data-hero="shelf"] .hero-shelf { flex: 1; min-height: 150px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: end; gap: var(--gap); }
+  [data-hero="shelf"] .hero-foot { flex: none; }
+  [data-hero="shelf"] .hero h1 { font-size: clamp(36px, 5.6vw, 82px); }
+  .hero-shelf img { width: 100%; height: auto; max-height: 36svh; object-fit: contain; object-position: center bottom; filter: drop-shadow(0 14px 16px rgba(0,0,0,.12)); will-change: transform; }
+  @media (max-width: 860px) {
+    :root:not([data-hero="word"]) .hero-foot { gap: 28px; padding: 20px 0 32px; }
+    [data-hero="shelf"] .hero-shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: end; gap: 0 var(--gap); }
+    .hero-shelf img { max-height: 21svh; }
+    .hero-shelf img:nth-child(5) { display: none; }
+  }
+
+  .steps { counter-reset: step; }
+
+  /* Line drawings that draw themselves: every shape has pathLength 1, so one dash covers it. */
+  .draw { fill: none; stroke: var(--ink); stroke-width: 1; overflow: visible; }
+  .draw > * { stroke-dasharray: 1; }
+  /* Each drawing is a different size on screen, so its line width is set to come out near 1px. */
+  .hs-frame { stroke-width: .2; } .hs-tag svg { stroke-width: .5; } .hs-ok svg { stroke-width: 1.2; }
+  @media (max-width: 860px) { .hs-frame { stroke-width: .32; } }
+  .how-stage { display: none; }
+
+  /* How it works: one Item stays in view and goes through the four steps as the text scrolls past. */
+  [data-how="item"] .how-body { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 0 var(--gap); align-items: start; }
+  [data-how="item"] .how-stage { display: block; position: relative; z-index: 2; height: min(calc(100vh - 192px), 48vw); background: #fff; }
+  .hs-box { position: relative; height: 100%; aspect-ratio: 1; max-width: 100%; margin-inline: auto; }
+  .hs-box > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  .hs-edge { position: absolute; top: 14%; bottom: 14%; left: 0; width: 1px; background: var(--ink); opacity: 0; }
+  .hs-frame { position: absolute; inset: 9%; width: 82%; height: 82%; }
+  .hs-tag { position: absolute; top: 0; right: -8%; width: 84px; transform-origin: 50% 0; rotate: 5deg; }
+  .hs-tag svg { display: block; width: 36px; height: 54px; margin-inline: auto; }
+  .hs-card { position: relative; margin-top: -8px; padding: 22px 10px 9px; background: #fff; border: 1px solid var(--line); border-radius: 5px; box-shadow: 0 18px 30px -16px rgba(0,0,0,.35); }
+  .hs-card i { position: absolute; left: 50%; top: 7px; width: 7px; height: 7px; margin-left: -3.5px; border: 1px solid var(--ink); border-radius: 50%; }
+  .hs-card img { display: block; width: 100%; height: auto; }
+  .hs-card span { display: block; margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--line); font-size: 9px; white-space: nowrap; color: var(--soft); text-align: center; }
+  .hs-ok { position: absolute; left: 9%; bottom: 12%; display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px 7px 11px; background: #fff; border: 1px solid var(--ink); border-radius: 999px; font-size: 12px; letter-spacing: .02em; }
+  .hs-ok svg { width: 14px; height: 14px; }
+  .hs-note { position: absolute; right: 0; bottom: 8%; display: grid; grid-template-columns: 16px 1fr auto; align-items: center; gap: 4px 8px; width: 256px; padding: 12px 14px 13px; background: #fff; border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 24px 48px -20px rgba(0,0,0,.3); font-size: 12px; color: var(--soft); }
+  .hs-note svg { width: 16px; height: 16px; color: var(--ink); }
+  .hs-note small { font-size: 12px; color: var(--faint); }
+  .hs-note p { grid-column: 1 / -1; font-size: 14px; color: var(--ink); }
+  /* With motion off nothing steps through the stages, so the photo shows only how it ends: the clean Item and the message. */
+  @media (prefers-reduced-motion: reduce) { .hs-frame, .hs-tag, .hs-ok, .hs-edge { display: none; } }
+  [data-how="item"] .steps { display: block; }
+  [data-how="item"] .steps li { min-height: 52vh; padding-top: 20px; border-top-color: var(--line); counter-increment: step; }
+  [data-how="item"] .steps li::before { content: counter(step) " of 4"; display: block; margin-bottom: 20px; font-size: 13px; color: var(--soft); }
+  [data-how="item"] .steps h3 { font: 300 clamp(30px, 3.8vw, 52px)/1.02 var(--sans); letter-spacing: -.04em; }
+  [data-how="item"] .steps p { margin-top: 14px; font-size: 16px; max-width: 360px; }
+  @media (max-width: 860px) {
+    [data-how="item"] .how-body { grid-template-columns: 1fr; }
+    [data-how="item"] .how-stage { height: 360px; border-bottom: 1px solid var(--line); }
+    /* The Item keeps to the top of the stage, leaving a strip under it for the pill and the notification. */
+    .hs-box > img { height: calc(100% - 72px); }
+    .hs-frame { top: 12px; height: calc(100% - 96px); }
+    .hs-edge { top: 8%; bottom: calc(8% + 72px); }
+    [data-how="item"] .steps li { min-height: 300px; border-top: 0; }
+    .hs-tag { width: 68px; right: 0; }
+    .hs-ok { left: 0; bottom: 14px; }
+    .hs-note { width: 232px; right: auto; left: 0; bottom: 14px; }
+  }
+
+  .pre .hero { visibility: hidden; }
+
+  /* Motion: the page scrolls through GSAP's smoother, so native smooth anchors are off. */
+  html { scroll-behavior: auto; }
+  /* A word that rises out of its own line: the outer span is the mask, the inner one moves. */
+  .w { display: inline-block; overflow: hidden; vertical-align: bottom; padding: .1em .06em .18em; margin: -.1em -.06em -.18em; }
+  .w > span { display: inline-block; will-change: transform; }
+  .ch { display: inline-block; will-change: transform; }
+</style>
+</head>
+<body>
+
+<div id="smooth-wrapper"><div id="smooth-content">
+
+<div class="hero wrap" id="hero">
+  <header class="top">
+    <a href="#hero"><img src="logo.webp" alt="Fresclean, Shoes &amp; Bags Expert" width="1610" height="327"></a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="#work">Before and after</a></li>
+        <li><a href="#services">Services</a></li>
+        <li><a href="#members">Membership</a></li>
+        <li><a href="#track">Track your Order</a></li>
+        <li class="keep"><a href="#stores">Stores</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <div class="hero-shelf">
+    <img src="photos/shelf/web/bag.webp" alt="A tan leather handbag" width="1400" height="1400">
+    <img src="photos/shelf/web/sneaker-white.webp" alt="White leather sneakers" width="1400" height="1400">
+    <img src="photos/shelf/web/suitcase-rimowa.webp" alt="A silver aluminium suitcase" width="1400" height="1400">
+    <img src="photos/shelf/web/helmet.webp" alt="A cream open-face helmet with tan leather trim" width="1400" height="1400">
+    <img src="photos/shelf/web/cap.webp" alt="A black cap" width="1400" height="1400">
+  </div>
+
+  <main class="hero-foot">
+    <h1>We clean, restore and repair shoes, bags, caps, helmets and luggage.</h1>
+    <div class="actions">
+      <a class="btn solid" href="#stores">Find a Store</a>
+      <a class="btn" href="https://wa.me/6285723220022">Chat on WhatsApp</a>
+    </div>
+  </main>
+</div>
+
+<div class="wrap">
+
+  <section class="sec" id="work" aria-labelledby="work-h">
+    <div class="sec-head" data-reveal>
+      <h2 id="work-h"><em>Before</em> and <em>after</em></h2>
+      <p>Each Service is shown on a customer's Item, photographed before and after treatment. Drag across the Item to compare the two.</p>
+    </div>
+
+    <div class="work-stage ba" id="work-ba" data-state="before" data-reveal>
+      <div class="stack" id="stack" role="slider" tabindex="0" aria-label="Compare before and after" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+        <div class="pass on" data-name="Deep Clean" data-note="These low-top sneakers were dull with dirt on the uppers and soles.">
+          <div class="pass-layer pass-before"><img src="photos/pairs/lowtop-before.webp" alt="Grey and white low-top sneakers, dull with dirt" width="1400" height="1400" loading="lazy"></div>
+          <div class="pass-layer pass-after"><img src="photos/pairs/lowtop-after.webp" alt="The same sneakers, cleaned" width="1400" height="1400" loading="lazy"></div>
+        </div>
+        <div class="pass" data-name="Leather Care" data-note="These leather loafers were scuffed grey across the toes and sides.">
+          <div class="pass-layer pass-before"><img src="photos/pairs/loafer-before.webp" alt="Dark leather loafers, scuffed grey across the toes" width="1400" height="1400" loading="lazy"></div>
+          <div class="pass-layer pass-after"><img src="photos/pairs/loafer-after.webp" alt="The same loafers with the leather dark and even" width="1400" height="1400" loading="lazy"></div>
+        </div>
+        <div class="pass" data-name="Full Sole Reglue" data-note="The sole of these white sneakers had come away from the upper along the side.">
+          <div class="pass-layer pass-before"><img src="photos/pairs/reglue-before.webp" alt="White sneakers with the sole hanging away from the upper" width="1400" height="1400" loading="lazy"></div>
+          <div class="pass-layer pass-after"><img src="photos/pairs/reglue-after.webp" alt="The same sneakers with the sole attached" width="1400" height="1400" loading="lazy"></div>
+        </div>
+        <div class="pass" data-name="Leather Swap" data-note="The trim on this handbag was peeling along every edge.">
+          <div class="pass-layer pass-before"><img src="photos/pairs/handbag-before.webp" alt="A handbag with its burgundy trim peeling off" width="1400" height="1400" loading="lazy"></div>
+          <div class="pass-layer pass-after"><img src="photos/pairs/handbag-after.webp" alt="The same handbag with new burgundy trim" width="1400" height="1400" loading="lazy"></div>
+        </div>
+        <div class="pass" data-name="Bags &amp; Wallets" data-note="The pale leather of this flap bag had darkened with marks and handling.">
+          <div class="pass-layer pass-before"><img src="photos/pairs/flapbag-before.webp" alt="A pale yellow flap bag with dull, marked leather" width="1400" height="1400" loading="lazy"></div>
+          <div class="pass-layer pass-after"><img src="photos/pairs/flapbag-after.webp" alt="The same flap bag with clean, even leather" width="1400" height="1400" loading="lazy"></div>
+        </div>
+        <div class="front" aria-hidden="true"><span></span></div>
+      </div>
+      <div class="bar">
+        <button type="button" class="word-before" data-to="0">before</button>
+        <span class="bar-track" aria-hidden="true"><span class="bar-dot"></span></span>
+        <button type="button" class="word-after" data-to="1">after</button>
+      </div>
+    </div>
+
+    <div class="work-info" data-reveal>
+      <div>
+        <p class="work-name" id="work-name" aria-live="polite">Deep Clean</p>
+        <p class="work-note" id="work-note">These low-top sneakers were dull with dirt on the uppers and soles.</p>
+      </div>
+      <div class="picker" id="picker" role="group" aria-label="Choose a Service">
+        <button type="button" aria-pressed="true">Deep Clean</button>
+        <button type="button" aria-pressed="false">Leather Care</button>
+        <button type="button" aria-pressed="false">Full Sole Reglue</button>
+        <button type="button" aria-pressed="false">Leather Swap</button>
+        <button type="button" aria-pressed="false">Bags &amp; Wallets</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="services" aria-labelledby="svc-h">
+    <div class="sec-head" data-reveal>
+      <h2 id="svc-h">Services</h2>
+      <p>To ask about a Service, <a class="link" href="https://wa.me/6285723220022">chat with us on WhatsApp</a>.</p>
+    </div>
+    <div>
+      <div class="svc" data-reveal>
+        <h3>Clean</h3>
+        <ul><li><a href="#work" data-item="0">Deep Clean</a></li><li>Unyellow</li><li>Whitening</li><li>Suede Care</li><li><a href="#work" data-item="1">Leather Care</a></li><li>Hard Stain</li><li><a href="#work" data-item="4">Bags &amp; Wallets</a></li><li>Helmets</li></ul>
+      </div>
+      <div class="svc" data-reveal>
+        <h3>Restore</h3>
+        <ul><li>Repaint</li><li>Retouch</li><li>Leather Filler</li><li>Unwrinkle</li><li>Cap Reshape</li><li>Sole Protector</li></ul>
+      </div>
+      <div class="svc" data-reveal>
+        <h3>Repair</h3>
+        <ul><li>Sole Swap</li><li><a href="#work" data-item="2">Full Sole Reglue</a></li><li><a href="#work" data-item="3">Leather Swap</a></li><li>Restitch</li><li>Zipper Repair</li><li>Heels Tip</li><li>Vibram</li><li>Luggage Wheels</li><li>Luggage Handle</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="how-h">
+    <div class="sec-head" data-reveal>
+      <h2 id="how-h">How it works</h2>
+    </div>
+    <div class="how-body">
+      <!-- One Item goes through the four steps as the page scrolls. -->
+      <div class="how-stage" aria-hidden="true">
+        <div class="hs-box">
+          <img class="hs-before" src="photos/pairs/sneaker-brown-before.webp" alt="" width="1400" height="1400">
+          <img class="hs-after" src="photos/pairs/sneaker-brown-after.webp" alt="" width="1400" height="1400">
+          <span class="hs-edge"></span>
+          <svg class="hs-frame draw" viewBox="0 0 100 100">
+            <path pathLength="1" d="M0 7V0H7"/><path pathLength="1" d="M93 0H100V7"/><path pathLength="1" d="M100 93V100H93"/><path pathLength="1" d="M7 100H0V93"/>
+            <path pathLength="1" d="M48 50H52"/><path pathLength="1" d="M50 48V52"/>
+          </svg>
+          <div class="hs-tag">
+            <svg class="draw" viewBox="0 0 40 60"><path pathLength="1" d="M22 0C22 24 8 34 20 60"/></svg>
+            <div class="hs-card"><i></i><img src="logo.webp" alt="" width="1610" height="327"><span>Deep Clean</span></div>
+          </div>
+          <p class="hs-ok"><svg class="draw" viewBox="0 0 14 14"><path pathLength="1" d="M2.5 7.5L5.5 10.5L11.5 3.5"/></svg>Inspected</p>
+          <div class="hs-note">
+            <svg viewBox="0 0 24 24" fill="currentColor"><use href="#wa-glyph"/></svg><span>WhatsApp</span><small>now</small>
+            <p>Your Order is ready to collect.</p>
+          </div>
+        </div>
+      </div>
+      <ol class="steps" data-reveal>
+        <li><h3>Drop off</h3><p>Bring your Items to any Store or drop-off booth and tell us what you would like done.</p></li>
+        <li><h3>Tag and photograph</h3><p>Each Item gets its own tag and is photographed before any work begins.</p></li>
+        <li><h3>Treat and inspect</h3><p>After treatment, a second member of staff inspects the Item before it is marked as ready.</p></li>
+        <li><h3>Collect</h3><p>We send a WhatsApp message when your Order is ready. Show your pickup code at the Store to collect it.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="sec" id="stores" aria-labelledby="stores-h">
+    <div class="sec-head" data-reveal>
+      <h2 id="stores-h">Find a Store</h2>
+      <p>Every Store and drop-off booth opens from 09:00 to 21:00.</p>
+    </div>
+    <ul class="stores" data-reveal>
+      <li class="store"><span class="label">Store · Jakarta Barat</span><h3>Citra 6</h3><address>Ruko Sixth Avenue J1A.11, Citra Garden City 6, Jakarta Barat</address><p class="links"><a class="link" href="https://maps.app.goo.gl/MVXZQUZq3goPPCyZA">Directions</a><a class="link" href="https://wa.me/628871958856">WhatsApp</a></p></li>
+      <li class="store"><span class="label">Store · Tangerang</span><h3>Gading Serpong</h3><address>Ruko South Goldfinch SGD No.25, Pagedangan, Tangerang</address><p class="links"><a class="link" href="https://maps.app.goo.gl/wNsKur4QPJTo689MA">Directions</a><a class="link" href="https://wa.me/62882002395331">WhatsApp</a></p></li>
+      <li class="store"><span class="label">Store · Tangerang</span><h3>Green Lake City</h3><address>Ruko Cordoba, Green Lake City Boulevard E-35, Cipondoh, Tangerang</address><p class="links"><a class="link" href="https://maps.app.goo.gl/Pjbu94BfjNRasV4VA">Directions</a><a class="link" href="https://wa.me/6288213421856">WhatsApp</a></p></li>
+      <li class="store"><span class="label">Store · Jakarta Utara</span><h3>Muara Karang</h3><address>Pluit Karang Utara J1 Selatan No.18K, Penjaringan, Jakarta Utara</address><p class="links"><a class="link" href="https://maps.app.goo.gl/wbEq7vk1Lyae9Vi8A">Directions</a><a class="link" href="https://wa.me/6285210640467">WhatsApp</a></p></li>
+      <li class="store"><span class="label">Store · Tangerang Selatan</span><h3>Graha Bintaro</h3><address>Ruko Vazza Living, Jl. Graha Raya Bintaro No.3, Tangerang Selatan</address><p class="links"><a class="link" href="https://maps.app.goo.gl/C7SjPR4e81UNCUvC9">Directions</a><a class="link" href="https://wa.me/6288905440173">WhatsApp</a></p></li>
+      <li class="store"><span class="label">Drop-off booth · Jakarta Utara</span><h3>PIK</h3><address>Jl. Pantai Indah Utara 2 No.1 Kav. K, Penjaringan, Jakarta Utara</address><p class="links"><a class="link" href="https://maps.app.goo.gl/sbGpH11ZQKUSKuph6">Directions</a><a class="link" href="https://wa.me/628131107828">WhatsApp</a></p></li>
+      <li class="store"><span class="label">Drop-off booth · Jakarta Selatan</span><h3>Kemang</h3><address>Padel Corner Kemang 27, Jl. Kemang Dalam II No.27, Jakarta Selatan</address><p class="links"><a class="link" href="https://maps.app.goo.gl/v36TQbQ8x38o5SAi9">Directions</a><a class="link" href="https://wa.me/6282317613081">WhatsApp</a></p></li>
+      <li class="store"><span class="label">Drop-off booth · Tangerang</span><h3>BSD</h3><address>Eastvara Mall, Zone DE D21 &amp; D22, BSD Boulevard Utara, Tangerang</address><p class="links"><a class="link" href="https://maps.app.goo.gl/7Ksmfj2rA5iBDJEU7">Directions</a><a class="link" href="https://wa.me/6282317613083">WhatsApp</a></p></li>
+    </ul>
+  </section>
+
+  <section class="sec" id="members" aria-labelledby="mem-h">
+    <div class="sec-head" data-reveal>
+      <div>
+        <span class="soon">Not open yet</span>
+        <h2 id="mem-h">Membership</h2>
+      </div>
+      <p>Joining will be free and will only need a phone number. Each Member starts at Silver, and the Tier rises with the amount spent on Services in a year.</p>
+    </div>
+    <div class="mem">
+    <div class="deck" id="deck" aria-hidden="true" data-reveal>
+      <div class="mcard" data-tier="silver"><div class="mface"><img src="logo.webp" alt="" width="1610" height="327"><span>Member</span><strong>Silver</strong><span>5% Points</span></div></div>
+      <div class="mcard" data-tier="gold"><div class="mface"><img src="logo.webp" alt="" width="1610" height="327"><span>Member</span><strong>Gold</strong><span>10% Points</span></div></div>
+      <div class="mcard" data-tier="black"><div class="mface"><img src="logo.webp" alt="" width="1610" height="327"><span>Member</span><strong>Black</strong><span>15% Points</span></div></div>
+    </div>
+    <div class="tiers" data-reveal>
+      <div class="tier">
+        <h3><button type="button">Silver</button></h3>
+        <dl>
+          <div><dt>Tier reached</dt><dd>On joining</dd></div>
+          <div><dt>Points on Services</dt><dd>5% back</dd></div>
+          <div><dt>Birthday reward</dt><dd>Rp 25.000</dd></div>
+        </dl>
+      </div>
+      <div class="tier">
+        <h3><button type="button">Gold</button></h3>
+        <dl>
+          <div><dt>Tier reached</dt><dd>Rp 1.000.000 a year</dd></div>
+          <div><dt>Points on Services</dt><dd>10% back</dd></div>
+          <div><dt>Birthday reward</dt><dd>Rp 50.000</dd></div>
+        </dl>
+      </div>
+      <div class="tier">
+        <h3><button type="button">Black</button></h3>
+        <dl>
+          <div><dt>Tier reached</dt><dd>Rp 3.000.000 a year</dd></div>
+          <div><dt>Points on Services</dt><dd>15% back</dd></div>
+          <div><dt>Birthday reward</dt><dd>Rp 100.000</dd></div>
+        </dl>
+      </div>
+    </div>
+    </div>
+  </section>
+
+  <section class="sec" id="track" aria-labelledby="track-h">
+    <div class="sec-head" data-reveal>
+      <h2 id="track-h">Track your Order</h2>
+      <p>Enter your Order code and the phone number you gave at the Store.</p>
+    </div>
+    <form class="track" onsubmit="return false" data-reveal>
+      <div><label for="oc">Order code</label><input id="oc" autocomplete="off" autocapitalize="characters"></div>
+      <div><label for="ph">Phone number</label><input id="ph" type="tel" inputmode="tel" autocomplete="tel"></div>
+      <button class="btn solid" type="submit">Track Order</button>
+    </form>
+  </section>
+
+</div>
+
+<footer class="wrap">
+  <div class="foot-base">
+    <span>© 2026 Fresclean</span>
+    <ul class="foot-social">
+      <li><a href="https://www.instagram.com/fresclean_id/" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg></a></li>
+      <li><a href="https://wa.me/6285723220022" aria-label="WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path id="wa-glyph" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a></li>
+    </ul>
+  </div>
+</footer>
+
+</div></div>
+
+<script>
+// Builds the Stores rows from the list of Stores, before the page script sets up their entrance.
+(() => {
+  const root = document.documentElement;
+  // Keeps the hero out of sight until its entrance is ready to run (see the page script).
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) root.classList.add("pre");
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
+
+  const rows = el("div", "stores-rows");
+  document.querySelectorAll("ul.stores .store").forEach((store, i) => {
+    const row = el("details");
+    row.name = "stores";
+    const head = el("summary");
+    const label = store.querySelector(".label").textContent;
+    head.append(el("span", "num", `${String(i + 1).padStart(2, "0")}.`), el("h3", "", store.querySelector("h3").textContent), el("span", "meta", label));
+    const panel = el("div", "row-panel");
+    const note = label.startsWith("Drop-off") ? "Open 09:00 to 21:00. Items left here are treated at a Store and returned to this booth." : "Open 09:00 to 21:00.";
+    panel.append(store.querySelector("address").cloneNode(true), el("p", "note", note), store.querySelector(".links").cloneNode(true));
+    row.append(head, panel);
+    rows.append(row);
+  });
+  document.querySelector("ul.stores").after(rows);
+})();
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/ScrollTrigger.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/ScrollSmoother.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/SplitText.min.js"></script>
+<script>
+(() => {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const paint = (ba, p) => {
+    ba.style.setProperty("--p", p);
+    ba.dataset.state = p > 0.5 ? "after" : "before";
+  };
+
+  const workBa = document.getElementById("work-ba");
+  const stack = document.getElementById("stack");
+  const hasGsap = typeof gsap !== "undefined";
+
+  // Compare: the front follows the mouse, a finger drag, or the arrow keys.
+  const work = { p: 0.5 };
+  const paintWork = () => {
+    paint(workBa, work.p);
+    stack.setAttribute("aria-valuenow", Math.round(work.p * 100));
+    stack.setAttribute("aria-valuetext", work.p > 0.5 ? "After" : "Before");
+  };
+  const go = (p, duration = 0.5) => {
+    p = Math.min(1, Math.max(0, p));
+    if (reduce || !hasGsap) { work.p = p; paintWork(); return; }
+    gsap.to(work, { p, duration, ease: "power3.out", overwrite: true, onUpdate: paintWork });
+  };
+  // Puts the middle of the soft edge under the pointer.
+  const fromPointer = (e) => {
+    const r = stack.getBoundingClientRect();
+    return ((e.clientX - r.left) / r.width + 0.12) / 1.24;
+  };
+  // The comparison plays by itself while it is on screen and nobody is steering it: one Service goes from
+  // before to after, then the next Service takes its place, round and round.
+  let auto = null;
+  let inView = false;
+  let steering = false;
+  let idle = 0;
+  const stopAuto = () => { if (auto) auto.kill(); auto = null; };
+  const startAuto = () => {
+    stopAuto();
+    if (reduce || !hasGsap || !inView || steering) return false;
+    const sweep = { duration: 1.8, ease: "power2.inOut", onUpdate: paintWork };
+    auto = gsap.to(work, { ...sweep, p: 0, duration: 0.6, overwrite: true, onComplete: () => {
+      auto = gsap.timeline({ delay: 0.5, defaults: sweep })
+        .fromTo(work, { p: 0 }, { p: 1, immediateRender: false })
+        // Choosing the next Service starts this again from its "before" photo.
+        .call(() => picks[(picks.findIndex((b) => b.getAttribute("aria-pressed") === "true") + 1) % picks.length].click(), null, "+=1.6");
+    } });
+    return true;
+  };
+  // A visitor who takes hold of the comparison keeps it; it starts playing again a while after they let go.
+  const steer = () => { steering = true; clearTimeout(idle); stopAuto(); };
+  const release = (ms) => { clearTimeout(idle); idle = setTimeout(() => { steering = false; startAuto(); }, ms); };
+  new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; if (!startAuto()) stopAuto(); }, { threshold: 0.4 }).observe(stack);
+
+  let dragging = false;
+  stack.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") steer(); });
+  stack.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse" && !dragging) release(800); });
+  stack.addEventListener("pointerdown", (e) => { steer(); dragging = true; stack.setPointerCapture(e.pointerId); go(fromPointer(e)); });
+  stack.addEventListener("pointermove", (e) => { if (dragging || e.pointerType === "mouse") go(fromPointer(e), dragging ? 0.2 : 0.5); });
+  for (const type of ["pointerup", "pointercancel"]) stack.addEventListener(type, (e) => { dragging = false; if (e.pointerType !== "mouse") release(4000); });
+  stack.addEventListener("keydown", (e) => {
+    const to = { ArrowLeft: work.p - 0.1, ArrowDown: work.p - 0.1, ArrowRight: work.p + 0.1, ArrowUp: work.p + 0.1, Home: 0, End: 1 }[e.key];
+    if (to === undefined) return;
+    e.preventDefault();
+    steer();
+    go(to);
+    release(4000);
+  });
+  for (const b of workBa.querySelectorAll(".bar button")) b.addEventListener("click", () => { steer(); go(Number(b.dataset.to), 0.9); release(4000); });
+
+  const passes = [...stack.querySelectorAll(".pass")];
+  const picks = [...document.querySelectorAll("#picker button")];
+  picks.forEach((pick, i) => pick.addEventListener("click", () => {
+    picks.forEach((t, j) => t.setAttribute("aria-pressed", String(i === j)));
+    passes.forEach((el, j) => el.classList.toggle("on", i === j));
+    document.getElementById("work-name").textContent = passes[i].dataset.name;
+    document.getElementById("work-note").textContent = passes[i].dataset.note;
+    if (hasGsap) gsap.killTweensOf(work);
+    work.p = 0; paintWork();
+    if (!startAuto()) go(0.5, 1.1);
+  }));
+  paintWork();
+  // A Service with an Item on show opens that Item in the comparison.
+  for (const a of document.querySelectorAll(".svc a[data-item]")) a.addEventListener("click", () => picks[Number(a.dataset.item)].click());
+
+  // The engraving on each Member card: rings spreading from beyond the right edge, on a 400 by 252 drawing the shape of the card.
+  const engraving = Array.from({ length: 16 }, (_, i) => `<circle cx="448" cy="116" r="${24 + i * 24}"/>`).join("");
+  for (const face of document.querySelectorAll(".mface")) {
+    face.insertAdjacentHTML("afterbegin", `<svg class="mart" viewBox="0 0 400 252" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="hi" transform="translate(0 .8)">${engraving}</g><g class="lo">${engraving}</g></svg>`);
+  }
+
+  // Membership: the Tier a visitor points at or taps brings its card to the front; the others keep their order behind it.
+  const tiers = [...document.querySelectorAll(".tier")];
+  const cards = [...document.querySelectorAll(".mcard")];
+  const showTier = (i) => {
+    tiers.forEach((tier, j) => {
+      tier.toggleAttribute("data-on", i === j);
+      tier.querySelector("button").setAttribute("aria-pressed", String(i === j));
+    });
+    [i, ...cards.keys()].filter((c, k, all) => all.indexOf(c) === k).forEach((c, pos) => { cards[c].dataset.pos = pos; });
+  };
+  tiers.forEach((tier, i) => {
+    tier.addEventListener("click", () => showTier(i));
+    tier.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") showTier(i); });
+  });
+  cards.forEach((card, i) => {
+    card.addEventListener("click", () => showTier(i));
+    card.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") showTier(i); });
+  });
+  showTier(0);
+  // The card floats level with the mouse, drifting up to 20px either way as the mouse crosses the row.
+  const mem = document.querySelector(".mem");
+  mem.addEventListener("pointermove", (e) => {
+    const r = mem.getBoundingClientRect();
+    mem.style.setProperty("--cx", ((e.clientX - r.left) / r.width - 0.5) * 40);
+    mem.style.setProperty("--cy", e.clientY - r.top);
+  });
+  // The front card leans towards the mouse and the light on it follows.
+  const deck = document.getElementById("deck");
+  if (!reduce) {
+    deck.addEventListener("pointermove", (e) => {
+      const r = deck.getBoundingClientRect();
+      if (!r.width) return;
+      const x = (e.clientX - r.left) / r.width;
+      const y = (e.clientY - r.top) / r.height;
+      for (const [k, v] of [["--rx", (x - 0.5) * 12], ["--ry", (0.5 - y) * 10], ["--mx", x * 100], ["--my", y * 100]]) deck.style.setProperty(k, v);
+    });
+    deck.addEventListener("pointerleave", () => { for (const k of ["--rx", "--ry", "--mx", "--my"]) deck.style.removeProperty(k); });
+  }
+
+  if (reduce || !hasGsap) {
+    document.documentElement.classList.remove("pre");
+    return;
+  }
+
+  gsap.registerPlugin(ScrollTrigger, ScrollSmoother, SplitText);
+  const hero = document.getElementById("hero");
+
+  // Mouse-wheel scrolling eases to a stop; touch keeps the phone's own scrolling.
+  const smoother = ScrollSmoother.create({ smooth: 0.5 });
+  for (const a of document.querySelectorAll('a[href^="#"]')) {
+    a.addEventListener("click", (e) => {
+      const target = document.querySelector(a.getAttribute("href"));
+      if (!target) return;
+      e.preventDefault();
+      smoother.scrollTo(target, true, "top 48px");
+    });
+  }
+
+  // Wraps each word so it can rise out of its own line. An <em> moves as one word.
+  const splitWords = (el) => {
+    const words = [];
+    for (const node of [...el.childNodes]) {
+      if (node.nodeType === 3) {
+        const frag = document.createDocumentFragment();
+        for (const part of node.textContent.split(/(\s+)/)) {
+          if (!part) continue;
+          if (/^\s+$/.test(part)) { frag.append(" "); continue; }
+          const mask = document.createElement("span");
+          mask.className = "w";
+          const inner = document.createElement("span");
+          inner.textContent = part;
+          mask.append(inner);
+          frag.append(mask);
+          words.push(inner);
+        }
+        node.replaceWith(frag);
+      } else if (node.tagName === "EM") {
+        const mask = document.createElement("span");
+        mask.className = "w";
+        const inner = document.createElement("span");
+        node.replaceWith(mask);
+        inner.append(node);
+        mask.append(inner);
+        words.push(inner);
+      } else {
+        words.push(...splitWords(node));
+      }
+    }
+    return words;
+  };
+
+  const heroWords = splitWords(document.querySelector(".hero h1"));
+  // The entrance waits for the fonts and the hero's photos, so no word rises in a fallback font
+  // and no Item pops in late. After 4 seconds on a slow connection it starts anyway.
+  // power2.out, not power4: a sharper curve kicks off fast then creeps to rest, which reads as a spring.
+  const intro = gsap.timeline({ paused: true, defaults: { ease: "power2.out" } });
+  const heroAssets = [document.fonts.ready, ...[...hero.querySelectorAll("img")].filter((img) => img.offsetParent).map((img) => img.decode().catch(() => {}))];
+  let started = false;
+  let buildIntro = () => {};
+  const startIntro = () => {
+    if (started) return;
+    started = true;
+    // Built only now, with the real fonts in place, so the sentence is split into its final letters.
+    buildIntro();
+    document.documentElement.classList.remove("pre");
+    ScrollTrigger.refresh();
+    intro.play();
+  };
+  Promise.all(heroAssets).then(startIntro);
+  setTimeout(startIntro, 4000);
+  // One timeline with three marks. "items": nav and Items come in. "sentence": placed at the end of
+  // everything before it, so it cannot start until the last Item has landed, however long the Items take.
+  // "actions": the buttons, overlapping the tail of the sentence.
+  buildIntro = () => {
+    intro.addLabel("items").from(".top > a, .top li", { y: -10, opacity: 0, duration: 0.5, stagger: 0.04, ease: "power2.out" }, "items");
+    // The last Item looks settled well before its ease finishes, so the sentence starts in that tail
+    // and follows the Items with no visible pause.
+    intro.from(".hero-shelf img", { y: 20, opacity: 0, duration: 0.8, stagger: 0.07 }, "items").addLabel("sentence", "-=0.55");
+
+    // Letter by letter: W, e, c, l, e, a, n… each one fades in place, visibly after the last.
+    const split = SplitText.create(heroWords, { type: "chars", charsClass: "ch" });
+    intro.from(split.chars, { opacity: 0, duration: 0.4, ease: "power1.out", stagger: 0.015 }, "sentence");
+    intro.addLabel("actions", "-=0.3").from(".actions .btn", { y: 12, opacity: 0, duration: 0.5, stagger: 0.06, ease: "power2.out" }, "actions");
+  };
+  // Scrolling away, the Items lift at slightly different speeds.
+  gsap.utils.toArray(".hero-shelf img").forEach((img, i) => {
+    gsap.to(img, { yPercent: -8 - ((i * 7) % 18), ease: "none", scrollTrigger: { trigger: "#hero", start: "top top", end: "bottom top", scrub: 0.6 } });
+  });
+
+  // Section entrances, created top to bottom. Each heading rises word by word, then its content follows in a stagger.
+  const enter = (trigger) => ({ trigger, start: "top 86%", once: true });
+
+  // Services: each name goes from faint to full as the group passes up the screen.
+  const scrollReveal = (section) => {
+    for (const group of section.querySelectorAll(".svc")) {
+      gsap.fromTo(group.querySelectorAll("li"), { opacity: 0.16 }, { opacity: 1, ease: "none", stagger: 0.5, scrollTrigger: { trigger: group, start: "top 82%", end: "bottom 58%", scrub: 0.5 } });
+    }
+  };
+
+  const steps = (section) => {
+    const list = section.querySelector(".steps");
+    const items = [...list.children];
+    const draw = (shapes) => [shapes, { strokeDashoffset: 1 }];
+    const stage = section.querySelector(".how-stage");
+    const q = (s) => stage.querySelectorAll(s);
+    const top = () => (innerWidth > 860 ? 96 : 0);
+    ScrollTrigger.create({ trigger: stage, start: () => `top ${top()}px`, endTrigger: list, end: () => `bottom ${top() + stage.offsetHeight}px`, pin: true, pinSpacing: false });
+    // One second of timeline per step: the step whose text is being read is the one the Item is going through.
+    const tl = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: list, start: "top 62%", end: "bottom 62%", scrub: 0.4 } });
+    items.forEach((item, i) => {
+      tl.fromTo(item, { opacity: 0.16 }, { opacity: 1, duration: 0.2 }, i);
+      if (i < items.length - 1) tl.to(item, { opacity: 0.16, duration: 0.2 }, i + 0.9);
+    });
+    tl.fromTo(...draw(q(".hs-frame > *")), { strokeDashoffset: 0, duration: 0.3 }, 1)
+      .fromTo(...draw(q(".hs-tag path")), { strokeDashoffset: 0, duration: 0.25 }, 1.1)
+      .fromTo(q(".hs-card"), { opacity: 0, y: -14 }, { opacity: 1, y: 0, duration: 0.25, ease: "power2.out" }, 1.3)
+      // The shutter: the photo brightens for a moment.
+      .fromTo(q(".hs-before"), { filter: "brightness(1)" }, { filter: "brightness(1.5)", duration: 0.08, yoyo: true, repeat: 1 }, 1.6)
+      .to(q(".hs-frame"), { opacity: 0, duration: 0.15 }, 1.95)
+      .fromTo(q(".hs-after"), { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.5 }, 2.1)
+      .fromTo(q(".hs-edge"), { left: "0%" }, { left: "100%", duration: 0.5 }, 2.1)
+      .fromTo(q(".hs-edge"), { opacity: 0 }, { opacity: 1, duration: 0.05, yoyo: true, repeat: 1, repeatDelay: 0.4 }, 2.1)
+      .fromTo(q(".hs-ok"), { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.2 }, 2.62)
+      .fromTo(...draw(q(".hs-ok path")), { strokeDashoffset: 0, duration: 0.15 }, 2.7)
+      .to(q(".hs-ok, .hs-tag"), { opacity: 0, duration: 0.15 }, 3)
+      .fromTo(q(".hs-note"), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.25, ease: "power2.out" }, 3.05)
+      .set({}, {}, items.length);
+  };
+  const rise = { opacity: 0, y: 14, duration: 0.7, ease: "power2.out" };
+  // What each block of content does, built paused. Its section decides when it may play.
+  const staggered = (items, vars) => (el) => gsap.from(items ? el.querySelectorAll(items) : el, { ...rise, stagger: 0.06, ...vars, paused: true });
+  const groups = {
+    work: [[".work-stage", staggered()], [".work-info", staggered(".work-name, .work-note, .picker button")]],
+    services: [[".svc", staggered("h3")]],
+    how: [],
+    stores: [[".stores-rows", staggered("details", { y: 20 })]],
+    // Tier columns, then their rows, as one sequence: the rows are placed against the columns, not on a timer.
+    members: [[".deck", staggered(null, { y: 40, duration: 0.9 })], [".tiers", (el) => gsap.timeline({ paused: true })
+      .from(el.querySelectorAll(".tier"), { ...rise, stagger: 0.08 })
+      .from(el.querySelectorAll(".tier dl > div"), { opacity: 0, duration: 0.5, stagger: 0.025 }, "<0.2")]],
+    track: [[".track", staggered(":scope > *", { stagger: 0.1 })]],
+  };
+  const shown = (img) => (img.checkVisibility ? img.checkVisibility({ visibilityProperty: true }) : img.offsetParent !== null);
+
+  for (const section of document.querySelectorAll(".sec")) {
+    const head = section.querySelector(".sec-head");
+    // One timeline per section: heading, its note, then a "content" mark. Content that reaches the screen
+    // before that mark waits for it; content further down the page finds it already passed.
+    let headingUp = false;
+    const waiting = [];
+    const afterHeading = (play) => (headingUp ? play() : waiting.push(play));
+    gsap.timeline({ scrollTrigger: enter(head) })
+      .from(splitWords(head.querySelector("h2")), { yPercent: 115, duration: 0.8, ease: "power2.out", stagger: 0.05 })
+      .from(head.querySelectorAll("p, .soon"), { opacity: 0, y: 12, duration: 0.6, ease: "power2.out", stagger: 0.06 }, "<0.15")
+      .addLabel("content", "-=0.6")
+      .add(() => { headingUp = true; waiting.splice(0).forEach((play) => play()); }, "content");
+
+    const key = section.id || "how";
+    if (key === "services") scrollReveal(section);
+    if (key === "how") steps(section);
+    for (const [box, build] of groups[key] || []) {
+      for (const el of section.querySelectorAll(box)) {
+        const anim = build(el);
+        // Plays once three things are true, whichever comes last: it is on screen, its photos are decoded,
+        // and its heading is up.
+        ScrollTrigger.create({
+          ...enter(el),
+          onEnter: () => {
+            const photos = [...el.querySelectorAll("img")].filter(shown).map((img) => img.decode().catch(() => {}));
+            Promise.all(photos).then(() => afterHeading(() => anim.play()));
+          },
+        });
+      }
+    }
+  }
+
+  addEventListener("resize", () => ScrollTrigger.refresh());
+  addEventListener("load", () => ScrollTrigger.refresh());
+  document.fonts.ready.then(() => ScrollTrigger.refresh());
+})();
+</script>
+</body>
+</html>
