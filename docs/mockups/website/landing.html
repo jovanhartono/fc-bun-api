@@ -7,6 +7,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500&family=Newsreader:ital,opsz,wght@1,6..72,300&display=swap" rel="stylesheet">
+<script>
+  // Keeps the hero out of sight until its entrance is ready to run (see the page script).
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("pre");
+</script>
 <style>
   :root {
     --bg: #ffffff; --ink: #0a0a0a; --soft: #757575; --faint: #b0b0b0; --line: #e5e5e5;
@@ -19,8 +23,7 @@
   @media (max-width: 860px) { :root { --pad: 20px; --gap: 20px; --sec: 112px; } }
 
   * { box-sizing: border-box; }
-  html { overflow-x: clip; scroll-behavior: smooth; }
-  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  html { overflow-x: clip; }
   body { margin: 0; background: var(--bg); color: var(--ink); font: 400 14px/1.55 var(--sans); letter-spacing: .005em; -webkit-font-smoothing: antialiased; overflow-x: clip; }
   img { display: block; max-width: 100%; }
   a { color: inherit; }
@@ -29,10 +32,8 @@
   button { font: inherit; color: inherit; letter-spacing: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
   :focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
   .wrap { max-width: 1360px; margin: 0 auto; padding: 0 var(--pad); }
-  .soft { color: var(--soft); }
-  .small { font-size: 13px; color: var(--soft); }
   .link { text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: var(--faint); text-underline-offset: 5px; transition: text-decoration-color .25s; }
-  .link:hover { text-decoration-color: var(--ink); }
+  @media (hover: hover) { .link:hover { text-decoration-color: var(--ink); } }
 
   .btn { display: inline-flex; align-items: center; justify-content: center; height: 46px; padding: 0 26px; border: 1px solid var(--ink); font: 500 13px/1 var(--sans); letter-spacing: .02em; text-decoration: none; white-space: nowrap; transition: background .25s, color .25s; }
   .btn.solid { background: var(--ink); color: #fff; }
@@ -136,19 +137,18 @@
 
   /* Membership */
   .soon { display: inline-block; margin-bottom: 20px; padding: 5px 12px; border: 1px solid var(--line); border-radius: 999px; font-size: 12px; color: var(--soft); }
-  /* Three Member cards in a deck on the left; the Tier chosen on the right comes to the front. */
   .mem { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 56px var(--gap); align-items: center; }
-  .deck { position: relative; width: min(84%, 470px); aspect-ratio: 1.586; margin-top: 15%; perspective: 1200px; }
-  .mcard { position: absolute; inset: 0; cursor: pointer; transition: translate .7s cubic-bezier(.3,.7,.2,1), rotate .7s cubic-bezier(.3,.7,.2,1), scale .7s cubic-bezier(.3,.7,.2,1), z-index 0s .2s; }
+  .deck { position: relative; width: min(84%, 470px); aspect-ratio: 1.586; margin-top: 15%; }
+  .mcard { position: absolute; inset: 0; transition: translate .7s cubic-bezier(.3,.7,.2,1), rotate .7s cubic-bezier(.3,.7,.2,1), scale .7s cubic-bezier(.3,.7,.2,1), z-index 0s .2s; }
   .mcard[data-pos="0"] { z-index: 3; }
   .mcard[data-pos="1"] { z-index: 2; translate: 7% -12%; rotate: 4deg; scale: .95; }
   .mcard[data-pos="2"] { z-index: 1; translate: 14% -24%; rotate: 8deg; scale: .9; }
-  .mface { position: absolute; inset: 0; display: grid; grid-template: auto 1fr auto / 1fr auto; padding: 7%; overflow: hidden; border-radius: 4.2% / 6.6%; container-type: inline-size; box-shadow: var(--rim); transition: transform .35s ease-out; }
-  .mcard[data-pos="0"] .mface { transform: rotateX(calc(var(--ry, 0) * 1deg)) rotateY(calc(var(--rx, 0) * 1deg)); }
-  /* The light that follows the mouse across the front card. */
-  .mface::after { content: ""; position: absolute; inset: 0; background: linear-gradient(112deg, transparent 32%, rgba(255,255,255,.5) 49%, transparent 64%) calc(100% - var(--mx, 34) * 1%) 0 / 240% 100%; mix-blend-mode: soft-light; pointer-events: none; }
+  .mface { position: absolute; inset: 0; display: grid; grid-template: auto 1fr auto / 1fr auto; padding: 7%; overflow: hidden; border-radius: 4.2% / 6.6%; container-type: inline-size; box-shadow: var(--rim); }
+  /* Keeps the engraving (z-index -1) on the front card's face instead of behind it. */
+  .mcard[data-pos="0"] .mface { isolation: isolate; }
+  /* A band of light across the card's face. */
+  .mface::after { content: ""; position: absolute; inset: 0; background: linear-gradient(112deg, transparent 32%, rgba(255,255,255,.5) 49%, transparent 64%) 66% 0 / 240% 100%; mix-blend-mode: soft-light; pointer-events: none; }
   :root {
-    /* Brushed metal: a fine grain over bands of light that fan out from below the card, as on a machined metal card. */
     /* Matte metal: a fine speckle over a soft fall of light. */
     --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.15' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
     --silver: var(--noise), linear-gradient(165deg, #eceded, #d6d8da 45%, #c3c5c9);
@@ -208,7 +208,7 @@
     [data-mem="list"] .tier h3 button { font-size: 48px; }
     [data-mem="list"] .tier dl { margin: 10px 0 0; }
   }
-  @media (prefers-reduced-motion: reduce) { .mcard, .mface, .tier :is(button, dt, dd) { transition: none !important; } }
+  @media (prefers-reduced-motion: reduce) { .mcard, .tier :is(button, dt, dd) { transition: none !important; } }
 
   /* Track */
   .track { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 24px var(--gap); align-items: end; }
@@ -234,13 +234,13 @@
 
   /* Stores: numbered ruled rows that turn black and open into a black panel. The page script builds them from the list of Stores. */
   :root { interpolate-size: allow-keywords; }
-  .stores-rows { display: none; margin-inline: calc(var(--pad) * -1); border-top: 1px solid var(--ink); }
+  .stores-rows { --num-col: clamp(36px, 7vw, 110px); display: none; margin-inline: calc(var(--pad) * -1); border-top: 1px solid var(--ink); }
   [data-stores="rows"] .stores-rows { display: block; }
   [data-stores="rows"] ul.stores { display: none; }
   .stores-rows details { border-bottom: 1px solid var(--ink); }
   .stores-rows details::details-content { block-size: 0; overflow: clip; transition: block-size .55s cubic-bezier(.3,.7,.2,1), content-visibility .55s allow-discrete; }
   .stores-rows details[open]::details-content { block-size: auto; }
-  .stores-rows summary { display: grid; grid-template-columns: clamp(36px, 7vw, 110px) minmax(0, 1fr) auto; align-items: baseline; gap: 12px; padding: 20px var(--pad); cursor: pointer; list-style: none; transition: background .3s, color .3s; }
+  .stores-rows summary { display: grid; grid-template-columns: var(--num-col) minmax(0, 1fr) auto; align-items: baseline; gap: 12px; padding: 20px var(--pad); cursor: pointer; list-style: none; transition: background .3s, color .3s; }
   .stores-rows summary::-webkit-details-marker { display: none; }
   .stores-rows details[open] summary { background: var(--ink); color: #fff; }
   /* Mouse only: on a phone a row that was tapped shut would stay black. */
@@ -251,17 +251,17 @@
   .stores-rows .num { font: italic 300 18px/1 var(--serif); }
   .stores-rows h3 { font: 300 clamp(28px, 3.6vw, 48px)/1.05 var(--sans); letter-spacing: -.04em; transition: transform .45s cubic-bezier(.3,.7,.2,1); }
   .stores-rows .meta { font-size: 13px; text-align: right; }
-  .row-panel { display: grid; grid-template-columns: clamp(36px, 7vw, 110px) minmax(0, 1fr) minmax(0, 1fr) auto; gap: 12px; padding: 12px var(--pad) 40px; background: var(--ink); color: #fff; }
+  .row-panel { display: grid; grid-template-columns: var(--num-col) minmax(0, 1fr) minmax(0, 1fr) auto; gap: 12px; padding: 12px var(--pad) 40px; background: var(--ink); color: #fff; }
   .row-panel > :first-child { grid-column: 2; }
   .row-panel address { font-style: normal; max-width: 300px; }
   .row-panel .note { color: #a3a3a3; max-width: 300px; }
   .row-panel .links { display: flex; gap: 20px; align-self: start; }
   .row-panel .link { text-decoration-color: #777; }
-  .row-panel .link:hover { text-decoration-color: #fff; }
+  @media (hover: hover) { .row-panel .link:hover { text-decoration-color: #fff; } }
   @media (max-width: 860px) {
     .stores-rows summary { padding: 16px var(--pad); }
     .stores-rows .meta { font-size: 12px; }
-    .row-panel { grid-template-columns: clamp(36px, 7vw, 110px) minmax(0, 1fr); padding-bottom: 28px; }
+    .row-panel { grid-template-columns: var(--num-col) minmax(0, 1fr); padding-bottom: 28px; }
     .row-panel > * { grid-column: 2; }
   }
   @media (prefers-reduced-motion: reduce) { .stores-rows details::details-content, .stores-rows h3 { transition: none; } }
@@ -330,14 +330,15 @@
     .hs-note { width: 232px; right: auto; left: 0; bottom: 14px; }
   }
 
-  .pre .hero { visibility: hidden; }
+  .pre .hero { visibility: hidden; animation: uncover 0s 6s forwards; }
+  @keyframes uncover { to { visibility: visible; } }
 
   /* Motion: the page scrolls through GSAP's smoother, so native smooth anchors are off. */
   html { scroll-behavior: auto; }
   /* A word that rises out of its own line: the outer span is the mask, the inner one moves. */
   .w { display: inline-block; overflow: hidden; vertical-align: bottom; padding: .1em .06em .18em; margin: -.1em -.06em -.18em; }
-  .w > span { display: inline-block; will-change: transform; }
-  .ch { display: inline-block; will-change: transform; }
+  .w > span { display: inline-block; }
+  .ch { display: inline-block; }
 </style>
 </head>
 <body>
@@ -458,8 +459,8 @@
       <!-- One Item goes through the four steps as the page scrolls. -->
       <div class="how-stage" aria-hidden="true">
         <div class="hs-box">
-          <img class="hs-before" src="photos/pairs/sneaker-brown-before.webp" alt="" width="1400" height="1400">
-          <img class="hs-after" src="photos/pairs/sneaker-brown-after.webp" alt="" width="1400" height="1400">
+          <img class="hs-before" src="photos/pairs/sneaker-brown-before.webp" alt="" width="1400" height="1400" loading="lazy" decoding="async">
+          <img class="hs-after" src="photos/pairs/sneaker-brown-after.webp" alt="" width="1400" height="1400" loading="lazy" decoding="async">
           <span class="hs-edge"></span>
           <svg class="hs-frame draw" viewBox="0 0 100 100">
             <path pathLength="1" d="M0 7V0H7"/><path pathLength="1" d="M93 0H100V7"/><path pathLength="1" d="M100 93V100H93"/><path pathLength="1" d="M7 100H0V93"/>
@@ -574,9 +575,6 @@
 <script>
 // Builds the Stores rows from the list of Stores, before the page script sets up their entrance.
 (() => {
-  const root = document.documentElement;
-  // Keeps the hero out of sight until its entrance is ready to run (see the page script).
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) root.classList.add("pre");
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
 
   const rows = el("div", "stores-rows");
@@ -605,19 +603,23 @@
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const paint = (ba, p) => {
     ba.style.setProperty("--p", p);
-    ba.dataset.state = p > 0.5 ? "after" : "before";
+    const state = p > 0.5 ? "after" : "before";
+    if (ba.dataset.state !== state) ba.dataset.state = state;
   };
 
   const workBa = document.getElementById("work-ba");
   const stack = document.getElementById("stack");
-  const hasGsap = typeof gsap !== "undefined";
+  // All four files come from a CDN; if any one fails to load the page runs without motion rather than staying hidden.
+  const hasGsap = [typeof gsap, typeof ScrollTrigger, typeof ScrollSmoother, typeof SplitText].every((t) => t !== "undefined");
 
   // Compare: the front follows the mouse, a finger drag, or the arrow keys.
   const work = { p: 0.5 };
   const paintWork = () => {
     paint(workBa, work.p);
-    stack.setAttribute("aria-valuenow", Math.round(work.p * 100));
-    stack.setAttribute("aria-valuetext", work.p > 0.5 ? "After" : "Before");
+    const now = String(Math.round(work.p * 100));
+    if (stack.getAttribute("aria-valuenow") !== now) stack.setAttribute("aria-valuenow", now);
+    const text = work.p > 0.5 ? "After" : "Before";
+    if (stack.getAttribute("aria-valuetext") !== text) stack.setAttribute("aria-valuetext", text);
   };
   const go = (p, duration = 0.5) => {
     p = Math.min(1, Math.max(0, p));
@@ -704,10 +706,6 @@
     tier.addEventListener("click", () => showTier(i));
     tier.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") showTier(i); });
   });
-  cards.forEach((card, i) => {
-    card.addEventListener("click", () => showTier(i));
-    card.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") showTier(i); });
-  });
   showTier(0);
   // The card floats level with the mouse, drifting up to 20px either way as the mouse crosses the row.
   const mem = document.querySelector(".mem");
@@ -716,18 +714,6 @@
     mem.style.setProperty("--cx", ((e.clientX - r.left) / r.width - 0.5) * 40);
     mem.style.setProperty("--cy", e.clientY - r.top);
   });
-  // The front card leans towards the mouse and the light on it follows.
-  const deck = document.getElementById("deck");
-  if (!reduce) {
-    deck.addEventListener("pointermove", (e) => {
-      const r = deck.getBoundingClientRect();
-      if (!r.width) return;
-      const x = (e.clientX - r.left) / r.width;
-      const y = (e.clientY - r.top) / r.height;
-      for (const [k, v] of [["--rx", (x - 0.5) * 12], ["--ry", (0.5 - y) * 10], ["--mx", x * 100], ["--my", y * 100]]) deck.style.setProperty(k, v);
-    });
-    deck.addEventListener("pointerleave", () => { for (const k of ["--rx", "--ry", "--mx", "--my"]) deck.style.removeProperty(k); });
-  }
 
   if (reduce || !hasGsap) {
     document.documentElement.classList.remove("pre");
@@ -865,7 +851,7 @@
       .fromTo(q(".hs-note"), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.25, ease: "power2.out" }, 3.05)
       .set({}, {}, items.length);
   };
-  const rise = { opacity: 0, y: 14, duration: 0.7, ease: "power2.out" };
+  const rise = { opacity: 0, y: 14, duration: 0.7, ease: "power2.out", clearProps: "transform,translate,rotate,scale,opacity" };
   // What each block of content does, built paused. Its section decides when it may play.
   const staggered = (items, vars) => (el) => gsap.from(items ? el.querySelectorAll(items) : el, { ...rise, stagger: 0.06, ...vars, paused: true });
   const groups = {
@@ -913,8 +899,6 @@
     }
   }
 
-  addEventListener("resize", () => ScrollTrigger.refresh());
-  addEventListener("load", () => ScrollTrigger.refresh());
   document.fonts.ready.then(() => ScrollTrigger.refresh());
 })();
 </script>

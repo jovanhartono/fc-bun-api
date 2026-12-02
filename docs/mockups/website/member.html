@@ -6,12 +6,15 @@
 <title>Fresclean · Membership</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500&family=Newsreader:ital,opsz,wght@1,6..72,300&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500&display=swap" rel="stylesheet">
+<script>
+  // Keeps the page out of sight until its entrance is ready to run (see the page script).
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("pre");
+</script>
 <style>
   :root {
     --bg: #ffffff; --ink: #0a0a0a; --soft: #757575; --faint: #b0b0b0; --line: #e5e5e5;
     --sans: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
-    --serif: "Newsreader", Georgia, serif;
     --pad: 40px;
     --gap: 40px;
     --sec: 200px;
@@ -30,16 +33,14 @@
   :focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
   [hidden] { display: none !important; }
   .wrap { max-width: 1360px; margin: 0 auto; padding: 0 var(--pad); }
-  .soft { color: var(--soft); }
   .small { font-size: 13px; color: var(--soft); }
   .link { text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: var(--faint); text-underline-offset: 5px; transition: text-decoration-color .25s; }
-  .link:hover { text-decoration-color: var(--ink); }
+  @media (hover: hover) { .link:hover { text-decoration-color: var(--ink); } }
 
   .btn { display: inline-flex; align-items: center; justify-content: center; height: 46px; padding: 0 26px; border: 1px solid var(--ink); font: 500 13px/1 var(--sans); letter-spacing: .02em; text-decoration: none; white-space: nowrap; transition: background .25s, color .25s; }
   .btn.solid { background: var(--ink); color: #fff; }
   @media (hover: hover) {
     .btn.solid:hover { background: #fff; color: var(--ink); }
-    .btn:not(.solid):hover { background: var(--ink); color: #fff; }
   }
 
   /* Header */
@@ -53,9 +54,8 @@
   @media (max-width: 860px) { .top { height: 60px; } .top img { height: 20px; } .top li:not(.keep) { display: none; } }
 
   /* Sections */
-  .sec { padding-top: var(--sec); }
   .sec-head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 20px var(--gap); align-items: end; margin-bottom: 72px; }
-  .sec h2, .sec-h, .state h1 { font: 300 clamp(40px, 6.2vw, 84px)/1 var(--sans); letter-spacing: -.045em; text-wrap: balance; }
+  .sec-h, .state h1 { font: 300 clamp(40px, 6.2vw, 84px)/1 var(--sans); letter-spacing: -.045em; text-wrap: balance; }
   .sec-head p { max-width: 380px; color: var(--soft); justify-self: end; padding-bottom: 8px; }
   .label { display: block; font-size: 13px; color: var(--soft); }
   @media (max-width: 860px) {
@@ -124,7 +124,7 @@
   .track input { width: 100%; height: 56px; padding: 0; border: 0; border-bottom: 1px solid var(--ink); border-radius: 0; background: transparent; color: var(--ink); font: 300 26px var(--sans); letter-spacing: -.02em; }
   .track input:focus { outline: none; border-bottom-width: 2px; }
   .track input[type="date"] { -webkit-appearance: none; appearance: none; min-width: 0; }
-  .track .btn { height: 56px; padding: 0 36px; }
+  .track .btn, .otp-actions .btn { height: 56px; padding: 0 36px; }
   .form-note { margin-top: 20px; max-width: 560px; }
   .form-note + .form-note { margin-top: 6px; }
   @media (max-width: 860px) { .track, .track.join, .track.one { grid-template-columns: 1fr; gap: 28px; } }
@@ -140,7 +140,6 @@
   .otp:has(input:focus-visible) { outline: 1px solid var(--ink); outline-offset: 8px; }
   .err { margin-top: 16px; color: var(--ink); font-size: 15px; padding-left: 12px; border-left: 1px solid var(--ink); }
   .otp-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; margin-top: 40px; }
-  .otp-actions .btn { height: 56px; padding: 0 36px; }
   .otp-more { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 28px; margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 14px; }
   .otp-more button, .otp-more a { min-height: 44px; display: inline-flex; align-items: center; }
   .otp-more button:disabled { color: var(--faint); cursor: default; text-decoration-color: transparent; }
@@ -155,9 +154,9 @@
   .deck.solo .mcard { cursor: default; }
   .figs > div { padding: 22px 0 36px; border-top: 1px solid var(--line); }
   .figs > div:first-child { border-top-color: var(--ink); }
-  .figs .points, .figs .big { max-width: none; color: var(--ink); }
-  .figs .points { margin-top: 10px; font: 300 clamp(72px, 9vw, 128px)/.92 var(--sans); letter-spacing: -.055em; font-variant-numeric: tabular-nums; }
-  .figs .big { margin-top: 10px; font: 300 clamp(30px, 3.4vw, 44px)/1.05 var(--sans); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+  .figs .points, .figs .big { max-width: none; margin-top: 10px; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .figs .points { font: 300 clamp(72px, 9vw, 128px)/.92 var(--sans); letter-spacing: -.055em; }
+  .figs .big { font: 300 clamp(30px, 3.4vw, 44px)/1.05 var(--sans); letter-spacing: -.04em; }
   .figs p { max-width: 520px; margin-top: 14px; font-size: 16px; color: var(--soft); }
   .figs p.small { font-size: 13px; margin-top: 10px; }
   .fig-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
@@ -213,9 +212,10 @@
   @media print { .mock { display: none; } }
 
   #sent-to, #m-phone { white-space: nowrap; }
-  .pre main { visibility: hidden; }
+  .pre main { visibility: hidden; animation: uncover 0s 6s forwards; }
+  @keyframes uncover { to { visibility: visible; } }
   .w { display: inline-block; overflow: hidden; vertical-align: bottom; padding: .1em .06em .18em; margin: -.1em -.06em -.18em; }
-  .w > span { display: inline-block; will-change: transform; }
+  .w > span { display: inline-block; }
 </style>
 </head>
 <body>
@@ -402,7 +402,7 @@
     <span>© 2026 Fresclean</span>
     <ul class="foot-social">
       <li><a href="https://www.instagram.com/fresclean_id/" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg></a></li>
-      <li><a href="https://wa.me/6285723220022" aria-label="WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path id="wa-glyph" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a></li>
+      <li><a href="https://wa.me/6285723220022" aria-label="WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a></li>
     </ul>
   </div>
 </footer>
@@ -423,9 +423,6 @@
   </div>
 </details>
 
-<script>
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("pre");
-</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/ScrollTrigger.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/ScrollSmoother.min.js"></script>
@@ -433,7 +430,8 @@
 <script>
 (() => {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const hasGsap = typeof gsap !== "undefined";
+  // All four files come from a CDN; if any one fails to load the page runs without motion rather than staying hidden.
+  const hasGsap = [typeof gsap, typeof ScrollTrigger, typeof ScrollSmoother, typeof SplitText].every((t) => t !== "undefined");
   const motion = !reduce && hasGsap;
   const $ = (id) => document.getElementById(id);
   const rp = (n) => `Rp ${n.toLocaleString("id-ID")}`;
@@ -471,9 +469,9 @@
         if (!r.width) return;
         const x = (e.clientX - r.left) / r.width;
         const y = (e.clientY - r.top) / r.height;
-        for (const [k, v] of [["--rx", (x - 0.5) * 12], ["--ry", (0.5 - y) * 10], ["--mx", x * 100], ["--my", y * 100]]) deck.style.setProperty(k, v);
+        for (const [k, v] of [["--rx", (x - 0.5) * 12], ["--ry", (0.5 - y) * 10], ["--mx", x * 100]]) deck.style.setProperty(k, v);
       });
-      deck.addEventListener("pointerleave", () => { for (const k of ["--rx", "--ry", "--mx", "--my"]) deck.style.removeProperty(k); });
+      deck.addEventListener("pointerleave", () => { for (const k of ["--rx", "--ry", "--mx"]) deck.style.removeProperty(k); });
     }
   }
 
@@ -483,27 +481,30 @@
     gold: { name: "Gold", rate: 10, reward: 50000 },
     black: { name: "Black", rate: 15, reward: 100000 },
   };
-  const earned = (date, rate, paid, tier) => ({ date, title: "Earned on Services", note: `${rate}% of ${rp(paid)}, at ${tier}`, pts: (paid * rate) / 100 });
+  const earned = (date, key, paid) => {
+    const { rate, name } = TIERS[key];
+    return { date, title: "Earned on Services", note: `${rate}% of ${rp(paid)}, at ${name}`, pts: (paid * rate) / 100 };
+  };
   const used = (date, pts) => ({ date, title: "Used on Services", note: "At the counter", pts: -pts });
   const MEMBERS = {
     silver: {
       tier: "silver", points: 12000, expires: "2 November 2027", spend: 640000,
       bday: { pill: "Not yet this year", note: "Ready on your birthday, 18 March, for 30 days." },
-      act: [earned("2 Nov 2026", 5, 160000, "Silver"), used("2 Nov 2026", 10000), earned("20 Sep 2026", 5, 280000, "Silver")],
+      act: [earned("2 Nov 2026", "silver", 160000), used("2 Nov 2026", 10000), earned("20 Sep 2026", "silver", 280000)],
     },
     gold: {
       tier: "gold", points: 45000, expires: "24 November 2027", spend: 1800000,
       bday: { pill: "Ready to use", on: true, note: "Use it on one Order by 19 December 2026." },
       act: [
-        earned("24 Nov 2026", 10, 300000, "Gold"),
+        earned("24 Nov 2026", "gold", 300000),
         { date: "3 Nov 2026", title: "Taken back after a refund", note: "For the Order paid on 18 October", pts: -5000 },
-        earned("18 Oct 2026", 5, 400000, "Silver"),
+        earned("18 Oct 2026", "silver", 400000),
       ],
     },
     black: {
       tier: "black", points: 150000, expires: "28 November 2027", spend: 3400000,
       bday: { pill: "Used", note: "Used on 28 November 2026." },
-      act: [earned("28 Nov 2026", 15, 600000, "Black"), used("28 Nov 2026", 60000), earned("6 Nov 2026", 10, 800000, "Gold"), earned("1 Oct 2026", 10, 400000, "Gold")],
+      act: [earned("28 Nov 2026", "black", 600000), used("28 Nov 2026", 60000), earned("6 Nov 2026", "gold", 800000), earned("1 Oct 2026", "gold", 400000)],
     },
     new: {
       tier: "silver", points: 0, expires: null, spend: 0,
@@ -569,7 +570,7 @@
     probe.remove();
   };
   document.fonts.ready.then(measureDigit);
-  addEventListener("resize", measureDigit);
+  matchMedia("(max-width: 860px)").addEventListener("change", measureDigit);
   const cells = [...otpBox.querySelectorAll(".otp-cells span")];
   const markCell = () => cells.forEach((c, i) => c.classList.toggle("at", i === Math.min(5, otp.value.length)));
   otp.addEventListener("input", () => {
@@ -591,7 +592,7 @@
     let left = 60;
     const tick = () => {
       $("resend").disabled = left > 0;
-      $("resend-wait").textContent = left > 0 ? `Available in 0:${String(left).padStart(2, "0")}` : "";
+      $("resend-wait").textContent = left > 0 ? `Available in ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}` : "";
       left -= 1;
       if (left < -1) clearInterval(timer);
     };
@@ -710,7 +711,6 @@
   };
   document.fonts.ready.then(start);
   setTimeout(start, 4000);
-  addEventListener("resize", () => ScrollTrigger.refresh());
 })();
 </script>
 </body>

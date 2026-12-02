@@ -7,6 +7,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500&family=Newsreader:ital,opsz,wght@1,6..72,300&display=swap" rel="stylesheet">
+<script>
+  // Keeps the page out of sight until its entrance is ready to run (see the page script).
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("pre");
+</script>
 <style>
   :root {
     --bg: #ffffff; --ink: #0a0a0a; --soft: #757575; --faint: #b0b0b0; --line: #e5e5e5;
@@ -51,8 +55,10 @@
   /* The pass, as on the landing page: --p runs 0 (before) to 1 (after), --f is the width of the soft edge. */
   .ba { --p: 0; }
   .pass { --f: .24; position: relative; overflow: hidden; }
-  .pass-layer { position: absolute; top: 0; bottom: 0; width: calc(100% * (1 + var(--f))); will-change: transform; }
-  .pass-layer > * { position: absolute; top: 0; left: 0; width: calc(100% / (1 + var(--f))); height: 100%; will-change: transform; }
+  .pass-layer { position: absolute; top: 0; bottom: 0; width: calc(100% * (1 + var(--f))); }
+  .pass-layer > * { position: absolute; top: 0; left: 0; width: calc(100% / (1 + var(--f))); height: 100%; }
+  /* Fourteen tiles would each hold four layers on the graphics card, so a tile keeps them only while it moves. */
+  #stack .pass-layer, #stack .pass-layer > *, .cmp.moving .pass-layer, .cmp.moving .pass-layer > * { will-change: transform; }
   .pass img { object-fit: contain; pointer-events: none; user-select: none; -webkit-user-drag: none; filter: drop-shadow(0 16px 18px rgba(0,0,0,.13)); }
   .pass-after { left: 0; transform: translateX(calc((var(--p) - 1) * 100%)); -webkit-mask-image: linear-gradient(90deg, #000 calc(100% / (1 + var(--f))), transparent 100%); mask-image: linear-gradient(90deg, #000 calc(100% / (1 + var(--f))), transparent 100%); }
   .pass-after > * { transform: translateX(calc((1 - var(--p)) * (1 + var(--f)) * 100%)); }
@@ -148,9 +154,10 @@
   @media (hover: hover) { .foot-social a:hover { color: var(--soft); } }
   .foot-social svg { width: 20px; height: 20px; }
 
-  .pre .page-sec { visibility: hidden; }
+  .pre .page-sec { visibility: hidden; animation: uncover 0s 6s forwards; }
+  @keyframes uncover { to { visibility: visible; } }
   .w { display: inline-block; overflow: hidden; vertical-align: bottom; padding: .1em .06em .18em; margin: -.1em -.06em -.18em; }
-  .w > span { display: inline-block; will-change: transform; }
+  .w > span { display: inline-block; }
 </style>
 </head>
 <body>
@@ -359,12 +366,6 @@
 
 </div></div>
 
-<script>
-(() => {
-  // Keeps the page out of sight until its entrance is ready to run (see the page script).
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("pre");
-})();
-</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/ScrollTrigger.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/ScrollSmoother.min.js"></script>
@@ -372,10 +373,12 @@
 <script>
 (() => {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const hasGsap = typeof gsap !== "undefined";
+  // All four files come from a CDN; if any one fails to load the page runs without motion rather than staying hidden.
+  const hasGsap = [typeof gsap, typeof ScrollTrigger, typeof ScrollSmoother, typeof SplitText].every((t) => t !== "undefined");
   const paint = (ba, p) => {
     ba.style.setProperty("--p", p);
-    ba.dataset.state = p > 0.5 ? "after" : "before";
+    const state = p > 0.5 ? "after" : "before";
+    if (ba.dataset.state !== state) ba.dataset.state = state;
   };
   // Puts the middle of the soft edge under the pointer.
   const fromPointer = (el, e) => {
@@ -390,8 +393,10 @@
   const work = { p: 0.5 };
   const paintWork = () => {
     paint(leadBa, work.p);
-    stack.setAttribute("aria-valuenow", Math.round(work.p * 100));
-    stack.setAttribute("aria-valuetext", work.p > 0.5 ? "After" : "Before");
+    const now = String(Math.round(work.p * 100));
+    if (stack.getAttribute("aria-valuenow") !== now) stack.setAttribute("aria-valuenow", now);
+    const text = work.p > 0.5 ? "After" : "Before";
+    if (stack.getAttribute("aria-valuetext") !== text) stack.setAttribute("aria-valuetext", text);
   };
   const go = (p, duration = 0.5) => {
     p = Math.min(1, Math.max(0, p));
@@ -443,7 +448,9 @@
     const state = { p: 1 };
     const to = (p, duration) => {
       if (reduce || !hasGsap) { state.p = p; paint(tile, p); return; }
-      gsap.to(state, { p, duration, ease: "power3.out", overwrite: true, onUpdate: () => paint(tile, state.p) });
+      // A newer move replaces this tween without completing it, and adds the class again itself.
+      tile.classList.add("moving");
+      gsap.to(state, { p, duration, ease: "power3.out", overwrite: true, onUpdate: () => paint(tile, state.p), onComplete: () => tile.classList.remove("moving") });
     };
     let held = false;
     stage.addEventListener("pointermove", (e) => { if (held || e.pointerType === "mouse") to(fromPointer(stage, e), held ? 0.15 : 0.35); });
@@ -558,8 +565,6 @@
       .from(el.querySelectorAll(".btn"), { ...rise, stagger: 0.06 }, "-=0.5");
   }
 
-  addEventListener("resize", () => ScrollTrigger.refresh());
-  addEventListener("load", () => ScrollTrigger.refresh());
   document.fonts.ready.then(() => ScrollTrigger.refresh());
 })();
 </script>
