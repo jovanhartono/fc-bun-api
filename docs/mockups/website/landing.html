@@ -738,7 +738,14 @@
   const hero = document.getElementById("hero");
 
   // Mouse-wheel scrolling eases to a stop; touch keeps the phone's own scrolling.
+  // On a phone, reloading half way down put every entrance trigger twice as far down the page as it is,
+  // so the lower sections never appeared. Each load starts at the top instead.
+  history.scrollRestoration = "manual";
+  scrollTo(0, 0);
   const smoother = ScrollSmoother.create({ smooth: 0.5 });
+  // A visitor arriving from another page's "Track your Order" link still lands on that section.
+  const arrival = location.hash && document.getElementById(location.hash.slice(1));
+  if (arrival) addEventListener("load", () => { ScrollTrigger.refresh(); smoother.scrollTo(arrival, false, "top 48px"); });
   for (const a of document.querySelectorAll('a[href^="#"]')) {
     a.addEventListener("click", (e) => {
       const target = document.querySelector(a.getAttribute("href"));
