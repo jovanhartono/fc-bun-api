@@ -48,7 +48,7 @@ The website (`apps/site`, its own Vercel project) reads:
 - `PAYLOAD_DATABASE_URL` - Payload's own Neon database, never the POS one; Preview and Development share the dev one. Each build runs `payload migrate` first
 - `PAYLOAD_SECRET` - signs admin sessions
 - `POS_API_URL` - the POS address (`https://pos.fresclean.id`); the site forwards `/api/*` there and reads Stores from it. Read at build time too, so changing it needs a redeploy
-- `STORAGE_PREFIX`, `CDN_BASE_URL`, `S3_*` - the same values as the POS in that environment. Uploads land under `<STORAGE_PREFIX>site/media/`, outside the photo sweep's `orders/`
+- `CDN_BASE_URL`, `S3_*` - the same values as the POS in that environment. Uploads land under `site/media/` with no `dev/`/`prod/` prefix: the bucket already says which environment, and the photo sweep only lists `<env>/orders/`
 
 Locally the site runs on port 3000 against a local Postgres, reading `apps/site/.env` (see `.env.example`; the storage lines are the same as `packages/server/.env`).
 

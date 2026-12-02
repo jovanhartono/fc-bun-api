@@ -8,14 +8,6 @@ import { Media } from "./collections/media";
 import { Users } from "./collections/users";
 import { Home } from "./globals/home";
 
-// Same bucket as the POS, but outside orders/, so the nightly photo sweep never
-// judges a website photo against Orders and deletes it.
-const storagePrefix = process.env.STORAGE_PREFIX;
-if (!(storagePrefix && /^(?:dev|prod)\/$/u.test(storagePrefix))) {
-  throw new Error('STORAGE_PREFIX must be "dev/" or "prod/"');
-}
-const MEDIA_PREFIX = `${storagePrefix}site/media`;
-
 export default buildConfig({
   admin: {
     user: Users.slug,
@@ -44,7 +36,9 @@ export default buildConfig({
     s3Storage({
       collections: {
         media: {
-          prefix: MEDIA_PREFIX,
+          // Each environment has its own bucket, so no dev/ or prod/ here; the
+          // POS photo sweep only lists <env>/orders/ and never reaches site/.
+          prefix: "site/media",
           disablePayloadAccessControl: true,
           generateFileURL: ({ filename, prefix }) =>
             `${process.env.CDN_BASE_URL}/${prefix}/${filename}`,
