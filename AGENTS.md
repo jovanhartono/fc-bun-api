@@ -4,7 +4,7 @@ Guidance for coding agents working anywhere in this repository. `CLAUDE.md` syml
 
 ## Overview
 
-**Fresclean** is a Bun monorepo for a multi-store cleaning, restoration, and repair shop — customers drop off footwear, bags, hats, and luggage, the shop treats them, they collect. It is **not** a laundry: the unit of work is an individual **Item** tracked through named treatments, not a load of garments. An API server (`@fresclean/api`) plus an admin web dashboard (`@fresclean/web`) that consumes it as a workspace dependency for shared types, Zod schemas, and the typed RPC client.
+**Fresclean** is a Bun monorepo for a multi-store cleaning, restoration, and repair shop — customers drop off footwear, bags, hats, and luggage, the shop treats them, they collect. It is **not** a laundry: the unit of work is an individual **Item** tracked through named treatments, not a load of garments. An API server (`@fresclean/api`) plus an admin web dashboard (`@fresclean/web`) that consumes it as a workspace dependency for shared types, Zod schemas, and the typed RPC client. The public website (`@fresclean/site`, `apps/site`) is TanStack Start with Payload 4 beta inside it (ADR-0033), on its own Vercel project.
 
 See `GLOSSARY.md` for the domain vocabulary — **Item**, **Order**, **OrderService** and the rest have precise meanings here, and using them loosely is the most common way to get the model wrong.
 
@@ -19,7 +19,7 @@ bun x ultracite check
 
 A change is done when the last three pass from the repo root. The pre-commit hook only runs `ultracite fix` on staged files.
 
-**Dependency pins:** `bun update --latest` downgrades packages on an `rc` dist-tag. drizzle-orm/drizzle-kit stay pinned at `1.0.0-rc.5`; bump them by hand, on purpose. `oxc-transform-react` (the React Compiler, `apps/web`) must stay in `@vitejs/plugin-react`'s peer range; bump the two together.
+**Dependency pins:** `bun update --latest` downgrades packages on an `rc` dist-tag. drizzle-orm/drizzle-kit stay pinned at `1.0.0-rc.5`; bump them by hand, on purpose. `oxc-transform-react` (the React Compiler, `apps/web`) must stay in `@vitejs/plugin-react`'s peer range; bump the two together. `payload` and every `@payloadcms/*` package (`apps/site`) stay on one exact beta version; bump them together, by hand.
 
 ## Environment Variables
 
@@ -36,11 +36,21 @@ The server reads from `process.env`:
 - `MIDTRANS_SERVER_KEY`, `MIDTRANS_IS_PRODUCTION` / `DOKU_CLIENT_ID`, `DOKU_SECRET_KEY`, `DOKU_IS_PRODUCTION` - gateway credentials, sandbox unless `*_IS_PRODUCTION=true`
 - `DOKU_PRIVATE_KEY`, `DOKU_QRIS_MERCHANT_ID`, `DOKU_QRIS_TERMINAL_ID`, `DOKU_QRIS_POSTAL_CODE` - Optional; all four set shows DOKU's counter QRIS in the dialog (SNAP), otherwise it opens DOKU's page. The key is the PEM whose public half is uploaded to DOKU, line breaks written as `\n`
 - `PUBLIC_WEB_URL` - Optional, defaults to `https://pos.fresclean.id`; the Track page and webhook URLs sent to the gateway
+- `PUBLIC_SITE_URL` - Optional; the public website's origin (e.g. `https://fresclean.id`), which the API's cross-site check accepts because the site forwards its `/api/*` here
 - `PAYMENT_GATEWAY_MOCK` - `true` swaps the gateway's outbound calls for a mock page at `/api/mock-gateway/<reference>` whose buttons send signed notifications to the real webhook. Ignored on Production. Set `PUBLIC_WEB_URL` to the local origin (e.g. `http://localhost:5173`) and any non-empty keys for the gateway in use
 
 Each gateway dashboard's notification URL is `https://pos.fresclean.id/api/webhooks/payments/midtrans` or `…/doku`. DOKU takes the same URL twice: Settings → HTTP Notification (Checkout) and the QRIS Notify URL (SNAP QRIS).
 
 Laptop-only, for the drizzle CLI: `DATABASE_URL_DEV` / `DATABASE_URL_PROD`.
+
+The website (`apps/site`, its own Vercel project) reads:
+
+- `PAYLOAD_DATABASE_URL` - Payload's own Neon database, never the POS one; Preview and Development share the dev one. Each build runs `payload migrate` first
+- `PAYLOAD_SECRET` - signs admin sessions
+- `POS_API_URL` - the POS address (`https://pos.fresclean.id`); the site forwards `/api/*` there and reads Stores from it. Read at build time too, so changing it needs a redeploy
+- `STORAGE_PREFIX`, `CDN_BASE_URL`, `S3_*` - the same values as the POS in that environment. Uploads land under `<STORAGE_PREFIX>site/media/`, outside the photo sweep's `orders/`
+
+Locally the site runs on port 3000 against a local Postgres, reading `apps/site/.env` (see `.env.example`; the storage lines are the same as `packages/server/.env`).
 
 ## Deployment Regions
 
@@ -51,6 +61,8 @@ Each environment has its own bucket, `fresclean-prod` and `fresclean-dev`, and a
 Indonesian ISPs block `*.r2.dev`, so the bucket's r2.dev URL stays off; photos go through the custom domains and uploads through `<account>.r2.cloudflarestorage.com`. Cloudflare keeps a photo for a year at the edge and in the browser (`immutable`), since a key's photo never changes; errors aren't cached.
 
 The API's region is pinned by the top-level `"regions": ["sin1"]` in `vercel.json` (`services.*` takes no `regions` key; without it Vercel falls back to `iad1`, a cross-region hop to Neon on every order).
+
+The website is a second Vercel project with Root Directory `apps/site`, configured by `apps/site/vercel.json` (`sin1`). Its ignore step skips builds when nothing under `apps/site` changed, so a POS release doesn't redeploy it. Its pages carry no `noindex`, unlike the POS; only `/admin` and `/cms-api` do.
 
 The API is a plain Bun function, not a Docker container: a container bills its memory until 5 quiet minutes pass, which at the counter's pace meant every open hour.
 

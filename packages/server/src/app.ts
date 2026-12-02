@@ -20,9 +20,11 @@ const app = new Hono<{ Variables: JwtVariables<AuthUser> }>()
   .use(
     // The browser attaches the sign-in cookie to a form posted from any other
     // fresclean.id page; only the POS itself may post as the cashier.
+    // The public website forwards its /api here, so a Member signing in posts from it.
     csrf({
       origin: (origin, c) =>
         origin === new URL(c.req.url).origin ||
+        origin === process.env.PUBLIC_SITE_URL ||
         LOCAL_WEB_ORIGINS.includes(origin),
     })
   )
