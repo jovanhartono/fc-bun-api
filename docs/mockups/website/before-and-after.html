@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fresclean · Before and after</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500&family=Newsreader:ital,opsz,wght@1,6..72,300&display=swap" rel="stylesheet">
+<script>
+  // Keeps the page out of sight until its entrance is ready to run (see the page script).
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("pre");
+</script>
+<style>
+  :root {
+    --bg: #ffffff; --ink: #0a0a0a; --soft: #757575; --faint: #b0b0b0; --line: #e5e5e5;
+    --sans: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
+    --serif: "Newsreader", Georgia, serif;
+    --pad: 40px;
+    --gap: 40px;
+    --sec: 200px;
+  }
+  @media (max-width: 860px) { :root { --pad: 20px; --gap: 20px; --sec: 112px; } }
+
+  * { box-sizing: border-box; }
+  html { overflow-x: clip; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 14px/1.55 var(--sans); letter-spacing: .005em; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+  img { display: block; max-width: 100%; }
+  a { color: inherit; }
+  h1, h2, h3, p, figure, ul, ol, dl, dd { margin: 0; padding: 0; font-weight: inherit; }
+  ul, ol { list-style: none; }
+  button { font: inherit; color: inherit; letter-spacing: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  :focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
+  .wrap { max-width: 1360px; margin: 0 auto; padding: 0 var(--pad); }
+  .link { text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: var(--faint); text-underline-offset: 5px; transition: text-decoration-color .25s; }
+  .link:hover { text-decoration-color: var(--ink); }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; height: 46px; padding: 0 26px; border: 1px solid var(--ink); font: 500 13px/1 var(--sans); letter-spacing: .02em; text-decoration: none; white-space: nowrap; transition: background .25s, color .25s; }
+  .btn.solid { background: var(--ink); color: #fff; }
+  @media (hover: hover) {
+    .btn.solid:hover { background: #fff; color: var(--ink); }
+    .btn:not(.solid):hover { background: var(--ink); color: #fff; }
+  }
+
+  /* Header */
+  .top { display: flex; align-items: center; justify-content: space-between; height: 76px; }
+  .top img { height: 24px; width: auto; }
+  .top ul { display: flex; gap: 36px; font-size: 13px; }
+  .top a { text-decoration: none; }
+  .top nav a { transition: color .2s; }
+  .top nav a[aria-current="page"] { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+  @media (hover: hover) { .top nav:hover a:not(:hover) { color: var(--faint); } }
+  @media (max-width: 860px) { .top { height: 60px; } .top img { height: 20px; } .top li:not(.keep) { display: none; } }
+
+  /* The pass, as on the landing page: --p runs 0 (before) to 1 (after), --f is the width of the soft edge. */
+  .ba { --p: 0; }
+  .pass { --f: .24; position: relative; overflow: hidden; }
+  .pass-layer { position: absolute; top: 0; bottom: 0; width: calc(100% * (1 + var(--f))); }
+  .pass-layer > * { position: absolute; top: 0; left: 0; width: calc(100% / (1 + var(--f))); height: 100%; }
+  /* Fourteen tiles would each hold four layers on the graphics card, so a tile keeps them only while it moves. */
+  #stack .pass-layer, #stack .pass-layer > *, .cmp.moving .pass-layer, .cmp.moving .pass-layer > * { will-change: transform; }
+  .pass img { object-fit: contain; pointer-events: none; user-select: none; -webkit-user-drag: none; filter: drop-shadow(0 16px 18px rgba(0,0,0,.13)); }
+  .pass-after { left: 0; transform: translateX(calc((var(--p) - 1) * 100%)); -webkit-mask-image: linear-gradient(90deg, #000 calc(100% / (1 + var(--f))), transparent 100%); mask-image: linear-gradient(90deg, #000 calc(100% / (1 + var(--f))), transparent 100%); }
+  .pass-after > * { transform: translateX(calc((1 - var(--p)) * (1 + var(--f)) * 100%)); }
+  .pass-before { left: calc(var(--f) * -100%); transform: translateX(calc(var(--p) * 100%)); -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 calc(var(--f) / (1 + var(--f)) * 100%)); mask-image: linear-gradient(90deg, transparent 0, #000 calc(var(--f) / (1 + var(--f)) * 100%)); }
+  .pass-before > * { transform: translateX(calc((var(--f) - var(--p) * (1 + var(--f))) * 100%)); }
+
+  .bar { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 24px; margin-top: 12px; }
+  .bar button { font: italic 300 34px/1 var(--serif); letter-spacing: -.02em; color: var(--faint); padding: 6px 0; transition: color .35s; }
+  .ba[data-state="before"] .word-before, .ba[data-state="after"] .word-after { color: var(--ink); }
+  .bar-track { position: relative; height: 1px; background: var(--line); }
+  .bar-dot { position: absolute; inset: 0; transform: translateX(calc(var(--p) * 100%)); will-change: transform; }
+  .bar-dot::after { content: ""; position: absolute; left: -3px; top: -3px; width: 7px; height: 7px; border-radius: 50%; background: var(--ink); }
+
+  /* Sections */
+  .sec { padding-top: var(--sec); }
+  .sec-head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 20px var(--gap); align-items: end; margin-bottom: 72px; }
+  .sec-head h1, .end h2 { font: 300 clamp(40px, 6.2vw, 84px)/1 var(--sans); letter-spacing: -.045em; }
+  .sec-head p { max-width: 380px; color: var(--soft); justify-self: end; padding-bottom: 8px; }
+  @media (max-width: 860px) {
+    .sec-head { grid-template-columns: 1fr; margin-bottom: 40px; }
+    .sec-head p { justify-self: start; max-width: none; padding-bottom: 0; }
+  }
+  .page-sec { padding-top: 72px; }
+  .page-sec .sec-head { margin-bottom: 48px; }
+  @media (max-width: 860px) { .page-sec { padding-top: 48px; } }
+
+  /* Service filter: the landing page's picker, with a count beside each Service. On a phone it is one row that scrolls sideways. */
+  .filter { display: flex; flex-wrap: wrap; gap: 6px 28px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+  .filter button { flex: none; color: var(--faint); padding: 2px 0; border-bottom: 1px solid transparent; white-space: nowrap; transition: color .25s, border-color .25s; }
+  .filter .n { margin-left: 5px; font-size: 11px; vertical-align: 4px; }
+  @media (hover: hover) { .filter button:hover { color: var(--ink); } }
+  .filter button[aria-pressed="true"] { color: var(--ink); border-color: var(--ink); }
+  @media (max-width: 860px) {
+    .filter { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(var(--pad) * -1); padding: 0 var(--pad) 16px; gap: 24px; }
+    .filter::-webkit-scrollbar { display: none; }
+  }
+
+  /* Lead comparison */
+  .lead { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 32px var(--gap); align-items: end; margin-top: 32px; }
+  .stack { position: relative; aspect-ratio: 16 / 10; cursor: ew-resize; touch-action: pan-y; }
+  .stack .pass { position: absolute; inset: 0; }
+  .front { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  .front span { position: absolute; inset: 0; background: linear-gradient(transparent 6%, #cfcfcf 30%, #cfcfcf 70%, transparent 94%) left / 1px 100% no-repeat; transform: translateX(calc(var(--p) * 124% - 12%)); will-change: transform; }
+  .lead-info { padding-top: 24px; border-top: 1px solid var(--line); margin-bottom: 70px; }
+  .lead-name { font: 300 clamp(30px, 3.4vw, 44px)/1.05 var(--sans); letter-spacing: -.04em; }
+  .lead-brand { margin-top: 8px; font-size: 13px; color: var(--soft); min-height: 1.55em; }
+  .lead-note { margin-top: 20px; font-size: 16px; color: var(--soft); max-width: 360px; min-height: 3.1em; }
+  @media (max-width: 860px) {
+    .lead { grid-template-columns: 1fr; margin-top: 32px; gap: 28px; }
+    .stack { aspect-ratio: 1; }
+    .lead .bar { gap: 16px; }
+    .lead .bar button { font-size: 26px; }
+    .lead-info { margin-bottom: 0; }
+    .lead-note { max-width: none; min-height: 0; margin-top: 12px; }
+  }
+
+  /* The rest: each tile is a small comparison that shows the after photo until it is steered. */
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 72px var(--gap); margin-top: 120px; }
+  .cmp-stage { aspect-ratio: 1; cursor: ew-resize; touch-action: pan-y; }
+  /* Room for the photo's shadow, so the tile edge does not cut it off in a straight line. */
+  .cmp-stage img { padding: 5%; }
+  .cmp .bar { gap: 14px; margin-top: 4px; }
+  .cmp .bar button { font-size: 18px; padding: 10px 0; }
+  .cmp-text { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 16px; align-items: baseline; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .cmp-name { font: 400 16px/1.3 var(--sans); letter-spacing: -.01em; }
+  .cmp-brand { font-size: 13px; color: var(--soft); text-align: right; }
+  .cmp-note { grid-column: 1 / -1; margin-top: 6px; color: var(--soft); max-width: 340px; }
+  @media (max-width: 860px) {
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 44px 16px; margin-top: 72px; }
+    .cmp .bar { gap: 10px; }
+    .cmp .bar button { font-size: 16px; }
+    .cmp-text { grid-template-columns: 1fr; margin-top: 8px; padding-top: 10px; }
+    .cmp-name { font-size: 14px; }
+    .cmp-brand { text-align: left; font-size: 12px; }
+    .cmp-note { font-size: 13px; line-height: 1.45; }
+  }
+  @media (prefers-reduced-motion: reduce) { .bar button { transition: none; } }
+
+  /* End of page */
+  .end { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 32px var(--gap); align-items: end; padding-top: 40px; border-top: 1px solid var(--ink); }
+  .end h2 { font-size: clamp(32px, 4.2vw, 56px); line-height: 1.05; letter-spacing: -.04em; text-wrap: balance; }
+  .actions { display: flex; gap: 10px; justify-content: flex-end; }
+  @media (max-width: 860px) {
+    .end { grid-template-columns: 1fr; padding-top: 28px; }
+    .actions { justify-content: stretch; }
+    .actions .btn { flex: 1; padding: 0 8px; }
+  }
+
+  footer.wrap { margin-top: var(--sec); padding-bottom: 12px; }
+  .foot-base { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; color: var(--soft); }
+  .foot-social { display: flex; margin-right: -12px; }
+  .foot-social a { display: grid; place-items: center; width: 44px; height: 44px; color: var(--ink); transition: color .2s; }
+  @media (hover: hover) { .foot-social a:hover { color: var(--soft); } }
+  .foot-social svg { width: 20px; height: 20px; }
+
+  .pre .page-sec { visibility: hidden; animation: uncover 0s 6s forwards; }
+  @keyframes uncover { to { visibility: visible; } }
+  .w { display: inline-block; overflow: hidden; vertical-align: bottom; padding: .1em .06em .18em; margin: -.1em -.06em -.18em; }
+  .w > span { display: inline-block; }
+</style>
+</head>
+<body>
+
+<div id="smooth-wrapper"><div id="smooth-content">
+
+<div class="wrap">
+  <header class="top">
+    <a href="landing.html"><img src="logo.webp" alt="Fresclean, Shoes &amp; Bags Expert" width="1610" height="327"></a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="before-and-after.html" aria-current="page">Before and after</a></li>
+        <li><a href="member.html">Membership</a></li>
+        <li><a href="landing.html#track">Track your Order</a></li>
+        <li class="keep"><a href="stores.html">Stores</a></li>
+      </ul>
+    </nav>
+  </header>
+</div>
+
+<main class="wrap">
+  <section class="sec page-sec" aria-labelledby="ba-h">
+    <div class="sec-head">
+      <h1 id="ba-h">Before and after</h1>
+      <p>Customers' Items, photographed before and after each Service. Choose a Service, then drag across a photo to compare.</p>
+    </div>
+
+    <div class="filter" id="filter" role="group" aria-label="Choose a Service">
+      <button type="button" aria-pressed="true" data-service="">All<span class="n">15</span></button>
+      <button type="button" aria-pressed="false" data-service="Deep Clean">Deep Clean<span class="n">3</span></button>
+      <button type="button" aria-pressed="false" data-service="Suede Care">Suede Care<span class="n">2</span></button>
+      <button type="button" aria-pressed="false" data-service="Leather Care">Leather Care<span class="n">2</span></button>
+      <button type="button" aria-pressed="false" data-service="Bags &amp; Wallets">Bags &amp; Wallets<span class="n">2</span></button>
+      <button type="button" aria-pressed="false" data-service="Repaint">Repaint<span class="n">2</span></button>
+      <button type="button" aria-pressed="false" data-service="Full Sole Reglue">Full Sole Reglue<span class="n">2</span></button>
+      <button type="button" aria-pressed="false" data-service="Leather Swap">Leather Swap<span class="n">2</span></button>
+    </div>
+
+    <!-- The large comparison shows the first Item of the chosen Service; the page script copies it in from the list below. -->
+    <div class="lead">
+      <div class="ba" id="lead-ba" data-state="before">
+        <div class="stack" id="stack" role="slider" tabindex="0" aria-label="Compare before and after" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+          <div class="pass">
+            <div class="pass-layer pass-before"><img id="lead-before" src="photos/pairs/lowtop-before.webp" alt="Grey and white low-top sneakers, dull with dirt" width="1400" height="1400" fetchpriority="high"></div>
+            <div class="pass-layer pass-after"><img id="lead-after" src="photos/pairs/lowtop-after.webp" alt="The same sneakers, cleaned" width="1400" height="1400"></div>
+          </div>
+          <div class="front" aria-hidden="true"><span></span></div>
+        </div>
+        <div class="bar">
+          <button type="button" class="word-before" data-to="0">before</button>
+          <span class="bar-track" aria-hidden="true"><span class="bar-dot"></span></span>
+          <button type="button" class="word-after" data-to="1">after</button>
+        </div>
+      </div>
+      <div class="lead-info">
+        <p class="lead-name" id="lead-name" aria-live="polite">Deep Clean</p>
+        <p class="lead-brand" id="lead-brand">Dior</p>
+        <p class="lead-note" id="lead-note">These low-top sneakers were dull with dirt on the uppers and soles.</p>
+      </div>
+    </div>
+
+    <ul class="grid" id="grid">
+      <li class="cmp ba" data-service="Deep Clean" data-state="after" style="--p: 1">
+        <div class="cmp-stage pass">
+          <div class="pass-layer pass-before"><img src="photos/pairs/lowtop-before.webp" alt="Grey and white low-top sneakers, dull with dirt" width="1400" height="1400" loading="lazy" decoding="async"></div>
+          <div class="pass-layer pass-after"><img src="photos/pairs/lowtop-after.webp" alt="The same sneakers, cleaned" width="1400" height="1400" loading="lazy" decoding="async"></div>
+        </div>
+        <div class="bar" role="group" aria-label="Deep Clean, Dior"><button type="button" class="word-before" data-to="0">before</button><span class="bar-track" aria-hidden="true"><span class="bar-dot"></span></span><button type="button" class="word-after" data-to="1">after</button></div>
+        <div class="cmp-text"><h2 class="cmp-name">Deep Clean</h2><p class="cmp-brand">Dior</p><p class="cmp-note">These low-top sneakers were dull with dirt on the uppers and soles.</p></div>
+      </li>
+      <li class="cmp ba" data-service="Bags &amp; Wallets" data-state="after" style="--p: 1">
+        <div class="cmp-stage pass">
+          <div class="pass-layer pass-before"><img src="photos/pairs/flapbag-before.webp" alt="A pale yellow flap bag with dull, marked leather" width="1400" height="1400" loading="lazy" decoding="async"></div>
+          <div class="pass-layer pass-after"><img src="photos/pairs/flapbag-after.webp" alt="The same flap bag with clean, even leather" width="1400" height="1400" loading="lazy" decoding="async"></div>
+        </div>
+        <div class="bar" role="group" aria-label="Bags &amp; Wallets, Chanel"><button type="button" class="word-before" data-to="0">before</button><span class="bar-track" aria-hidden="true"><span class="bar-dot"></span></span><button type="button" class="word-after" data-to="1">after</button></div>
+        <div class="cmp-text"><h2 class="cmp-name">Bags &amp; Wallets</h2><p class="cmp-brand">Chanel</p><p class="cmp-note">The pale leather of this flap bag had darkened with marks and handling.</p></div>
+      </li>
+      <li class="cmp ba" data-service="Full Sole Reglue" data-state="after" style="--p: 1">
+        <div class="cmp-stage pass">
+          <div class="pass-layer pass-before"><img src="photos/pairs/reglue-before.webp" alt="White sneakers with the sole hanging away from the upper" width="1400" height="1400" loading="lazy" decoding="async"></div>
+          <div class="pass-layer pass-after"><img src="photos/pairs/reglue-after.webp" alt="The same sneakers with the sole attached" width="1400" height="1400" loading="lazy" decoding="async"></div>
+        </div>
+        <div class="bar" role="group" aria-label="Full Sole Reglue, Alexander McQueen"><button type="button" class="word-before" data-to="0">before</button><span class="bar-track" aria-hidden="true"><span class="bar-dot"></span></span><button type="button" class="word-after" data-to="1">after</button></div>
+        <div class="cmp-text"><h2 class="cmp-name">Full Sole Reglue</h2><p class="cmp-brand">Alexander McQueen</p><p class="cmp-note">The sole of these white sneakers had come away from the upper along the side.</p></div>
+      </li>
+      <li class="cmp ba" data-service="Suede Care" data-state="after" style="--p: 1">
+        <div class="cmp-stage pass">
+          <div class="pass-layer pass-before"><img src="photos/pairs/boots-before.webp" alt="Pale suede boots with brown stains down the front" width="1400" height="1400" loading="lazy" decoding="async"></div>
+          <div class="pass-layer pass-after"><img src="photos/pairs/boots-after.webp" alt="The same boots with clean, even suede" width="1400" height="1400" loading="lazy" decoding="async"></div>
+        </div>
+        <div class="bar" role="group" aria-label="Suede Care"><button type="button" class="word-before" data-to="0">before</button><span class="bar-track" aria-hidden="true"><span class="bar-dot"></span></span><button type="button" class="word-after" data-to="1">after</button></div>
+        <div class="cmp-text"><h2 class="cmp-name">Suede Care</h2><p class="cmp-brand"></p><p class="cmp-note">These suede boots had brown water stains running down the fronts.</p></div>
+      </li>
+      <li class="cmp ba" data-service="Repaint" data-state="after" style="--p: 1">
+        <div class="cmp-stage pass">
+          <div class="pass-layer pass-before"><img src="photos/pairs/canvas-before.webp" alt="Faded grey canvas sneakers with stained soles" width="1400" height="1400" loading="lazy" decoding="async"></div>
+          <div class="pass-layer pass-after"><img src="photos/pairs/canvas-after.webp" alt="The same sneakers painted green, with white soles" width="1400" height="1400" loading="lazy" decoding="async"></div>
+        </div>
+        <div class="bar" role="group" aria-label="Repaint"><button type="button" class="word-before" data-to="0">before</button><span class="bar-track" aria-hidden="true"><span class="bar-dot"></span></span><button type="button" class="word-after" data-to="1">after</button></div>
+        <div class="cmp-text"><h2 class="cmp-name">Repaint</h2><p class="cmp-brand"></p><p class="cmp-note">These canvas sneakers were faded, with stains on the white soles.</p></div>
+      </li>
+      <li class="cmp ba" data-service="Leather Swap" data-state="after" style="--p: 1">
+        <div class="cmp-stage pass">
+          <div class="pass-layer pass-before"><img src="photos/pairs/handbag-before.webp" alt="A handbag with its burgundy trim peeling off" width="1400" height="1400" loading="lazy" decoding="async"></div>
+          <div class="pass-layer pass-after"><img src="photos/pairs/handbag-after.webp" alt="The same handbag with new burgundy trim" width="1400" height="1400" loading="lazy" decoding="async"></div>
+        </div>
+        <div class="bar" role="group" aria-label="Leather Swap"><button type="button" class="word-before" data-to="0">before</button><span class="bar-track" aria-hidden="true"><span class="bar-dot"></span></span><button type="button" class="word-after" data-to="1">after</button></div>
+        <div class="cmp-text"><h2 class="cmp-name">Leather Swap</h2><p class="cmp-brand"></p><p class="cmp-note">The trim on this handbag was peeling along every edge.</p></div>
+      </li>
+      <li class="cmp ba" data-service="Leather Care" data-state="after" style="--p: 1">
+        <div class="cmp-stage pass">
+          <div class="pass-layer pass-before"><img src="photos/pairs/loafer-before.webp" alt="Dark leather loafers, scuffed grey across the toes" width="1400" height="1400" loading="lazy" decoding="async"></div>
+          <div class="pass-layer pass-after"><img src="photos/pairs/loafer-after.webp" alt="The same loafers with the leather dark and even" width="1400" height="1400" loading="lazy" decoding="async"></div>
+        </div>
+        <div class="bar" role="group" aria-label="Leather Care, Gucci"><button type="button" class="word-before" data-to="0">before</button><span class="bar-track" aria-hidden="true"><span class="bar-dot"></span></span><button type="button" class="word-after" data-to="1">after</button></div>
+        <div class="cmp-text"><h2 class="cmp-name">Leather Care</h2><p class="cmp-brand">Gucci</p><p class="cmp-note">These leather loafers were scuffed grey across the toes and sides.</p></div>
+      </li>
+      <li class="cmp ba" data-service="Deep Clean" data-state="after" style="--p: 1">
+        <div class="cmp-stage pass">
+          <div class="pass-layer pass-before"><img src="photos/pairs/gucci-rhyton-before.webp" alt="White leather sneakers with dirty toes and soles" width="1400" height="1400" loading="lazy" decoding="async"></div>
+          <div class="pass-layer pass-after"><img src="photos/pairs/gucci-rhyton-after.webp" alt="The same sneakers, cleaned" width="1400" height="1400" loading="lazy" decoding="async"></div>
+        </div>
+        <div class="bar" role="group" aria-label="Deep Clean, Gucci"><button type="button" class="word-before" data-to="0">before</button><span class="bar-track" aria-hidden="true"><span class="bar-dot"></span></span><button type="button" class="word-after" data-to="1">after</button></div>
+        <div class="cmp-text"><h2 class="cmp-name">Deep Clean</h2><p class="cmp-brand">Gucci</p><p class="cmp-note">These white leather sneakers had grey dirt on the toes and along the soles.</p></div>
+      </li>
+      <li class="cmp ba" data-service="Leather Swap" data-state="after" style="--p: 1">
+        <div class="cmp-stage pass">
+          <div class="pass-layer pass-before"><img src="photos/pairs/hushpuppies-before.webp" alt="A beige handbag with the leather peeling at the corners and handles" width="1400" height="1400" loading="lazy" decoding="async"></div>
+          <div class="pass-layer pass-after"><img src="photos/pairs/hushpuppies-after.webp" alt="The same handbag covered in new beige leather" width="1400" height="1400" loading="lazy" decoding="async"></div>
+        </div>
+        <div class="bar" role="group" aria-label="Leather Swap, Hush Puppies"><button type="button" class="word-before" data-to="0">before</button><span class="bar-track" aria-hidden="true"><span class="bar-dot"></span></span><button type="button" class="word-after" data-to="1">after</button></div>
+        <div class="cmp-text"><h2 class="cmp-name">Leather Swap</h2><p class="cmp-brand">Hush Puppies</p><p class="cmp-note">The leather on this handbag had peeled away at the corners and on the handles.</p></div>
+      </li>
+      <li class="cmp ba" data-service="Repaint" data-state="after" style="--p: 1">
+        <div class="cmp-stage pass">
+          <div class="pass-layer pass-before"><img src="photos/pairs/airmax-before.webp" alt="Black sneakers with the midsole paint worn off in yellow patches" width="1400" height="1400" loading="lazy" decoding="async"></div>
+          <div class="pass-layer pass-after"><img src="photos/pairs/airmax-after.webp" alt="The same sneakers with even black midsoles" width="1400" height="1400" loading="lazy" decoding="async"></div>
+        </div>
+        <div class="bar" role="group" aria-label="Repaint, Nike"><button type="button" class="word-before" data-to="0">before</button><span class="bar-track" aria-hidden="true"><span class="bar-dot"></span></span><button type="button" class="word-after" data-to="1">after</button></div>
+        <div class="cmp-text"><h2 class="cmp-name">Repaint</h2><p class="cmp-brand">Nike</p><p class="cmp-note">The black midsoles of these sneakers had worn through to yellow in patches.</p></div>
+      </li>
+      <li class="cmp ba" data-service="Suede Care" data-state="after" style="--p: 1">
+        <div class="cmp-stage pass">
+          <div class="pass-layer pass-before"><img src="photos/pairs/loro-before.webp" alt="Pale suede loafers with a brown stain on the side" width="1400" height="1400" loading="lazy" decoding="async"></div>
+          <div class="pass-layer pass-after"><img src="photos/pairs/loro-after.webp" alt="The same loafers with clean suede" width="1400" height="1400" loading="lazy" decoding="async"></div>
+        </div>
+        <div class="bar" role="group" aria-label="Suede Care, Loro Piana"><button type="button" class="word-before" data-to="0">before</button><span class="bar-track" aria-hidden="true"><span class="bar-dot"></span></span><button type="button" class="word-after" data-to="1">after</button></div>
+        <div class="cmp-text"><h2 class="cmp-name">Suede Care</h2><p class="cmp-brand">Loro Piana</p><p class="cmp-note">These suede loafers had a brown stain on the side and dirt on the toes.</p></div>
+      </li>
+      <li class="cmp ba" data-service="Full Sole Reglue" data-state="after" style="--p: 1">
+        <div class="cmp-stage pass">
+          <div class="pass-layer pass-before"><img src="photos/pairs/hermes-black-before.webp" alt="Black leather sneakers with the sole loose along one side" width="1400" height="1400" loading="lazy" decoding="async"></div>
+          <div class="pass-layer pass-after"><img src="photos/pairs/hermes-black-after.webp" alt="The same sneakers with the sole attached" width="1400" height="1400" loading="lazy" decoding="async"></div>
+        </div>
+        <div class="bar" role="group" aria-label="Full Sole Reglue, Hermès"><button type="button" class="word-before" data-to="0">before</button><span class="bar-track" aria-hidden="true"><span class="bar-dot"></span></span><button type="button" class="word-after" data-to="1">after</button></div>
+        <div class="cmp-text"><h2 class="cmp-name">Full Sole Reglue</h2><p class="cmp-brand">Hermès</p><p class="cmp-note">The sole of these black sneakers had come loose from the upper along one side.</p></div>
+      </li>
+      <li class="cmp ba" data-service="Bags &amp; Wallets" data-state="after" style="--p: 1">
+        <div class="cmp-stage pass">
+          <div class="pass-layer pass-before"><img src="photos/pairs/bag-tote-before.webp" alt="A black leather handbag, dull and scuffed" width="1400" height="1400" loading="lazy" decoding="async"></div>
+          <div class="pass-layer pass-after"><img src="photos/pairs/bag-tote-after.webp" alt="The same handbag with dark, even leather" width="1400" height="1400" loading="lazy" decoding="async"></div>
+        </div>
+        <div class="bar" role="group" aria-label="Bags &amp; Wallets"><button type="button" class="word-before" data-to="0">before</button><span class="bar-track" aria-hidden="true"><span class="bar-dot"></span></span><button type="button" class="word-after" data-to="1">after</button></div>
+        <div class="cmp-text"><h2 class="cmp-name">Bags &amp; Wallets</h2><p class="cmp-brand"></p><p class="cmp-note">The black leather of this handbag was dull and scuffed on the front and corners.</p></div>
+      </li>
+      <li class="cmp ba" data-service="Leather Care" data-state="after" style="--p: 1">
+        <div class="cmp-stage pass">
+          <div class="pass-layer pass-before"><img src="photos/pairs/loafer-brown-before.webp" alt="Brown leather shoes caked with pale marks" width="1400" height="1400" loading="lazy" decoding="async"></div>
+          <div class="pass-layer pass-after"><img src="photos/pairs/loafer-brown-after.webp" alt="The same shoes with clean brown leather" width="1400" height="1400" loading="lazy" decoding="async"></div>
+        </div>
+        <div class="bar" role="group" aria-label="Leather Care"><button type="button" class="word-before" data-to="0">before</button><span class="bar-track" aria-hidden="true"><span class="bar-dot"></span></span><button type="button" class="word-after" data-to="1">after</button></div>
+        <div class="cmp-text"><h2 class="cmp-name">Leather Care</h2><p class="cmp-brand"></p><p class="cmp-note">These brown leather shoes were caked with pale marks over the toes and heels.</p></div>
+      </li>
+      <li class="cmp ba" data-service="Deep Clean" data-state="after" style="--p: 1">
+        <div class="cmp-stage pass">
+          <div class="pass-layer pass-before"><img src="photos/pairs/sneaker-brown-before.webp" alt="Brown sneakers covered in pale marks" width="1400" height="1400" loading="lazy" decoding="async"></div>
+          <div class="pass-layer pass-after"><img src="photos/pairs/sneaker-brown-after.webp" alt="The same sneakers, cleaned" width="1400" height="1400" loading="lazy" decoding="async"></div>
+        </div>
+        <div class="bar" role="group" aria-label="Deep Clean, ALDO"><button type="button" class="word-before" data-to="0">before</button><span class="bar-track" aria-hidden="true"><span class="bar-dot"></span></span><button type="button" class="word-after" data-to="1">after</button></div>
+        <div class="cmp-text"><h2 class="cmp-name">Deep Clean</h2><p class="cmp-brand">ALDO</p><p class="cmp-note">These brown sneakers were covered in pale marks across the uppers.</p></div>
+      </li>
+    </ul>
+  </section>
+
+  <section class="sec" aria-labelledby="end-h">
+    <div class="end" data-reveal>
+      <h2 id="end-h">Bring your own Item to any Store or drop-off booth.</h2>
+      <div class="actions">
+        <a class="btn solid" href="stores.html">Find a Store</a>
+        <a class="btn" href="https://wa.me/6285723220022">Chat on WhatsApp</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <div class="foot-base">
+    <span>© 2026 Fresclean</span>
+    <ul class="foot-social">
+      <li><a href="https://www.instagram.com/fresclean_id/" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg></a></li>
+      <li><a href="https://wa.me/6285723220022" aria-label="WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a></li>
+    </ul>
+  </div>
+</footer>
+
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/ScrollTrigger.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/ScrollSmoother.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/SplitText.min.js"></script>
+<script>
+(() => {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // All four files come from a CDN; if any one fails to load the page runs without motion rather than staying hidden.
+  const hasGsap = [typeof gsap, typeof ScrollTrigger, typeof ScrollSmoother, typeof SplitText].every((t) => t !== "undefined");
+  const paint = (ba, p) => {
+    ba.style.setProperty("--p", p);
+    const state = p > 0.5 ? "after" : "before";
+    if (ba.dataset.state !== state) ba.dataset.state = state;
+  };
+  // Puts the middle of the soft edge under the pointer.
+  const fromPointer = (el, e) => {
+    const r = el.getBoundingClientRect();
+    return Math.min(1, Math.max(0, ((e.clientX - r.left) / r.width + 0.12) / 1.24));
+  };
+
+  // The large comparison: as on the landing page, it follows the mouse, a finger drag or the arrow keys,
+  // and plays by itself from before to after and back while it is on screen and nobody is steering it.
+  const leadBa = document.getElementById("lead-ba");
+  const stack = document.getElementById("stack");
+  const work = { p: 0.5 };
+  const paintWork = () => {
+    paint(leadBa, work.p);
+    const now = String(Math.round(work.p * 100));
+    if (stack.getAttribute("aria-valuenow") !== now) stack.setAttribute("aria-valuenow", now);
+    const text = work.p > 0.5 ? "After" : "Before";
+    if (stack.getAttribute("aria-valuetext") !== text) stack.setAttribute("aria-valuetext", text);
+  };
+  const go = (p, duration = 0.5) => {
+    p = Math.min(1, Math.max(0, p));
+    if (reduce || !hasGsap) { work.p = p; paintWork(); return; }
+    gsap.to(work, { p, duration, ease: "power3.out", overwrite: true, onUpdate: paintWork });
+  };
+  let auto = null;
+  let inView = false;
+  let steering = false;
+  let idle = 0;
+  const stopAuto = () => { if (auto) auto.kill(); auto = null; };
+  const startAuto = () => {
+    stopAuto();
+    if (reduce || !hasGsap || !inView || steering) return false;
+    const sweep = { duration: 1.8, ease: "power2.inOut", onUpdate: paintWork };
+    auto = gsap.timeline()
+      .to(work, { ...sweep, p: 0, duration: 0.6, overwrite: true })
+      .add(gsap.timeline({ repeat: -1, delay: 0.5, repeatDelay: 1.2 })
+        .to(work, { ...sweep, p: 1 })
+        .to(work, { ...sweep, p: 0 }, "+=1.6"));
+    return true;
+  };
+  const steer = () => { steering = true; clearTimeout(idle); stopAuto(); };
+  const release = (ms) => { clearTimeout(idle); idle = setTimeout(() => { steering = false; startAuto(); }, ms); };
+  new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; if (!startAuto()) stopAuto(); }, { threshold: 0.4 }).observe(stack);
+
+  let dragging = false;
+  stack.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") steer(); });
+  stack.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse" && !dragging) release(800); });
+  stack.addEventListener("pointerdown", (e) => { steer(); dragging = true; stack.setPointerCapture(e.pointerId); go(fromPointer(stack, e)); });
+  stack.addEventListener("pointermove", (e) => { if (dragging || e.pointerType === "mouse") go(fromPointer(stack, e), dragging ? 0.2 : 0.5); });
+  for (const type of ["pointerup", "pointercancel"]) stack.addEventListener(type, (e) => { dragging = false; if (e.pointerType !== "mouse") release(4000); });
+  stack.addEventListener("keydown", (e) => {
+    const to = { ArrowLeft: work.p - 0.1, ArrowDown: work.p - 0.1, ArrowRight: work.p + 0.1, ArrowUp: work.p + 0.1, Home: 0, End: 1 }[e.key];
+    if (to === undefined) return;
+    e.preventDefault();
+    steer();
+    go(to);
+    release(4000);
+  });
+  for (const b of leadBa.querySelectorAll(".bar button")) b.addEventListener("click", () => { steer(); go(Number(b.dataset.to), 0.9); release(4000); });
+  paintWork();
+
+  // Each tile: a mouse moving across it wipes between the photos and it goes back to "after" when the mouse leaves;
+  // a finger dragging across it wipes and leaves it where it was let go; the two words jump to either end.
+  const tiles = [...document.querySelectorAll(".cmp")];
+  for (const tile of tiles) {
+    const stage = tile.querySelector(".cmp-stage");
+    const state = { p: 1 };
+    const to = (p, duration) => {
+      if (reduce || !hasGsap) { state.p = p; paint(tile, p); return; }
+      // A newer move replaces this tween without completing it, and adds the class again itself.
+      tile.classList.add("moving");
+      gsap.to(state, { p, duration, ease: "power3.out", overwrite: true, onUpdate: () => paint(tile, state.p), onComplete: () => tile.classList.remove("moving") });
+    };
+    let held = false;
+    stage.addEventListener("pointermove", (e) => { if (held || e.pointerType === "mouse") to(fromPointer(stage, e), held ? 0.15 : 0.35); });
+    stage.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse" && !held) to(1, 0.7); });
+    stage.addEventListener("pointerdown", (e) => {
+      if (e.pointerType === "mouse") return;
+      held = true;
+      stage.setPointerCapture(e.pointerId);
+      to(fromPointer(stage, e), 0.15);
+    });
+    for (const type of ["pointerup", "pointercancel"]) stage.addEventListener(type, () => { held = false; });
+    for (const b of tile.querySelectorAll(".bar button")) b.addEventListener("click", () => to(Number(b.dataset.to), 0.9));
+  }
+
+  // Choosing a Service: its first Item goes into the large comparison and the rest stay in the grid below.
+  const picks = [...document.querySelectorAll("#filter button")];
+  const leadBefore = document.getElementById("lead-before");
+  const leadAfter = document.getElementById("lead-after");
+  let revealTiles = null;
+  const choose = (service) => {
+    const shown = tiles.filter((t) => !service || t.dataset.service === service);
+    const first = shown[0];
+    for (const tile of tiles) tile.hidden = tile === first || !shown.includes(tile);
+    const [before, after] = first.querySelectorAll("img");
+    leadBefore.src = before.getAttribute("src");
+    leadBefore.alt = before.alt;
+    leadAfter.src = after.getAttribute("src");
+    leadAfter.alt = after.alt;
+    document.getElementById("lead-name").textContent = first.querySelector(".cmp-name").textContent;
+    document.getElementById("lead-brand").textContent = first.querySelector(".cmp-brand").textContent;
+    document.getElementById("lead-note").textContent = first.querySelector(".cmp-note").textContent;
+    if (hasGsap) gsap.killTweensOf(work);
+    work.p = 0;
+    paintWork();
+    if (!startAuto()) go(0.5, 1.1);
+    if (revealTiles) revealTiles(shown.slice(1));
+  };
+  for (const pick of picks) pick.addEventListener("click", () => {
+    for (const t of picks) t.setAttribute("aria-pressed", String(t === pick));
+    choose(pick.dataset.service);
+  });
+  choose("");
+
+  if (reduce || !hasGsap) {
+    document.documentElement.classList.remove("pre");
+    return;
+  }
+
+  gsap.registerPlugin(ScrollTrigger, ScrollSmoother, SplitText);
+  // On a phone, reloading half way down put every entrance trigger twice as far down the page as it is,
+  // so the lower sections never appeared. Starting each load at the top avoids it.
+  history.scrollRestoration = "manual";
+  scrollTo(0, 0);
+  ScrollSmoother.create({ smooth: 0.5 });
+
+  // Wraps each word so it can rise out of its own line.
+  const splitWords = (el) => {
+    const words = [];
+    for (const node of [...el.childNodes]) {
+      if (node.nodeType !== 3) continue;
+      const frag = document.createDocumentFragment();
+      for (const part of node.textContent.split(/(\s+)/)) {
+        if (!part) continue;
+        if (/^\s+$/.test(part)) { frag.append(" "); continue; }
+        const mask = document.createElement("span");
+        mask.className = "w";
+        const inner = document.createElement("span");
+        inner.textContent = part;
+        mask.append(inner);
+        frag.append(mask);
+        words.push(inner);
+      }
+      node.replaceWith(frag);
+    }
+    return words;
+  };
+
+  const rise = { opacity: 0, y: 14, duration: 0.7, ease: "power2.out" };
+  // The top of the page comes in once the fonts and the large photos are ready, or after 4 seconds on a slow connection.
+  const intro = gsap.timeline({ paused: true, defaults: { ease: "power2.out" } })
+    .from(".top > a, .top li", { y: -10, opacity: 0, duration: 0.5, stagger: 0.04 })
+    .from(splitWords(document.getElementById("ba-h")), { yPercent: 115, duration: 0.8, stagger: 0.05 }, 0.1)
+    .from(".page-sec .sec-head p", { opacity: 0, y: 12, duration: 0.6 }, "<0.15")
+    .from("#filter button", { ...rise, stagger: 0.04 }, "-=0.4")
+    .from(".lead > *", { ...rise, stagger: 0.08 }, "<0.1");
+  let started = false;
+  const startIntro = () => {
+    if (started) return;
+    started = true;
+    document.documentElement.classList.remove("pre");
+    ScrollTrigger.refresh();
+    intro.play();
+  };
+  Promise.all([document.fonts.ready, leadBefore.decode().catch(() => {}), leadAfter.decode().catch(() => {})]).then(startIntro);
+  setTimeout(startIntro, 4000);
+
+  // Tiles rise in rows as they reach the screen. After a Service is chosen, the tiles that stay come in together.
+  gsap.set(tiles, { opacity: 0, y: 14 });
+  const batch = ScrollTrigger.batch(tiles, { start: "top 90%", once: true, onEnter: (els) => gsap.to(els, { opacity: 1, y: 0, duration: 0.7, ease: "power2.out", stagger: 0.08, overwrite: true }) });
+  revealTiles = (els) => {
+    for (const t of batch) t.kill();
+    batch.length = 0;
+    gsap.set(tiles, { opacity: 1, y: 0 });
+    gsap.from(els, { opacity: 0, y: 10, duration: 0.5, ease: "power2.out", stagger: 0.05 });
+    ScrollTrigger.refresh();
+  };
+
+  for (const el of document.querySelectorAll("[data-reveal]")) {
+    const head = el.querySelector("h2");
+    gsap.timeline({ scrollTrigger: { trigger: el, start: "top 86%", once: true } })
+      .from(splitWords(head), { yPercent: 115, duration: 0.8, ease: "power2.out", stagger: 0.05 })
+      .from(el.querySelectorAll(".btn"), { ...rise, stagger: 0.06 }, "-=0.5");
+  }
+
+  document.fonts.ready.then(() => ScrollTrigger.refresh());
+})();
+</script>
+</body>
+</html>
