@@ -1,0 +1,775 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Membership</title>
+    <style>
+      :root {
+        --bg: #f5f5f7;
+        --card: #ffffff;
+        --ink: #1d1d1f;
+        --muted: #6e6e73;
+        --line: #e5e5ea;
+        --accent: #0071e3;
+        --orange: #c2410c;
+        --green: #1a7f37;
+        --red: #d70015;
+        --chip: #f2f2f7;
+        --radius: 18px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #000;
+          --card: #1c1c1e;
+          --ink: #f5f5f7;
+          --muted: #98989d;
+          --line: #38383a;
+          --accent: #2997ff;
+          --orange: #ff9f0a;
+          --green: #30d158;
+          --red: #ff453a;
+          --chip: #2c2c2e;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          15px/1.55 Inter,
+          -apple-system,
+          BlinkMacSystemFont,
+          "SF Pro Text",
+          system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 860px;
+        margin: 0 auto;
+        padding: 40px 16px 80px;
+      }
+      header {
+        margin-bottom: 24px;
+      }
+      h1 {
+        font-size: 32px;
+        line-height: 1.15;
+        margin: 0 0 6px;
+        letter-spacing: -0.02em;
+      }
+      .sub {
+        color: var(--muted);
+        margin: 0;
+      }
+      .part {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        margin: 32px 4px 10px;
+      }
+      section {
+        background: var(--card);
+        border-radius: var(--radius);
+        padding: 24px;
+        margin-bottom: 16px;
+      }
+      h2 {
+        font-size: 20px;
+        margin: 0 0 12px;
+        letter-spacing: -0.01em;
+      }
+      h3 {
+        font-size: 15px;
+        margin: 18px 0 6px;
+      }
+      p {
+        margin: 0 0 10px;
+      }
+      ul,
+      ol {
+        margin: 0;
+        padding-left: 20px;
+      }
+      li {
+        margin-bottom: 6px;
+      }
+      li:last-child {
+        margin-bottom: 0;
+      }
+      .table-wrap {
+        overflow-x: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+      }
+      th {
+        color: var(--muted);
+        font-weight: 500;
+        font-size: 13px;
+      }
+      tr:last-child td {
+        border-bottom: 0;
+      }
+      td.num,
+      th.num {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      tr.total td {
+        font-weight: 600;
+      }
+      code {
+        font:
+          13px ui-monospace,
+          "SF Mono",
+          Menlo,
+          monospace;
+        background: var(--chip);
+        padding: 1px 5px;
+        border-radius: 6px;
+      }
+      .chip {
+        display: inline-block;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: var(--chip);
+      }
+      .chip.yes {
+        color: var(--green);
+      }
+      .chip.no {
+        color: var(--muted);
+      }
+      .chip.open {
+        color: var(--accent);
+      }
+      .chip.warn {
+        color: var(--orange);
+      }
+      .status {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 12px;
+      }
+      .muted {
+        color: var(--muted);
+      }
+      .check li::marker {
+        content: "☐  ";
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Membership</h1>
+        <p class="sub">
+          Tiers, Points and a Birthday reward for Customers who verify their
+          phone. Draft, 2026-11-29.
+        </p>
+        <div class="status">
+          <span class="chip yes">Decided 2026-11-29</span>
+          <span class="chip">Four slices, one public launch</span>
+          <span class="chip warn">Launch waits on a real code sender</span>
+          <span class="chip">ADR-0031 · ADR-0032</span>
+        </div>
+      </header>
+
+      <p class="part">Part 1 · Why, and the rules</p>
+
+      <section>
+        <h2>Why</h2>
+        <p>
+          Prod, 2026-09-04 to 2026-11-27: 3,601 paid Orders from 3,064
+          Customers.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>What</th>
+                <th>Number</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Customers with one Order only</td>
+                <td>86%</td>
+              </tr>
+              <tr>
+                <td>Spend per Customer so far</td>
+                <td>median Rp 120.000, p90 Rp 360.000, max Rp 2.680.000</td>
+              </tr>
+              <tr>
+                <td>Order value</td>
+                <td>median Rp 110.000, average Rp 157.000</td>
+              </tr>
+              <tr>
+                <td>Revenue from the top 10% of Customers</td>
+                <td>32%</td>
+              </tr>
+              <tr>
+                <td>Discounts given today</td>
+                <td>4.3% of revenue</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="muted" style="margin-top: 12px">
+          The shop's problem is the second visit. Points give a Customer a
+          reason to come back, and cost money only when they do.
+        </p>
+      </section>
+
+      <section>
+        <h2>Tiers</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tier</th>
+                <th>Tier spend, last 12 months</th>
+                <th>Points earned</th>
+                <th>Birthday reward</th>
+                <th>Customers who qualify today</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Silver</td>
+                <td>On joining</td>
+                <td>5%</td>
+                <td>Rp 25.000</td>
+                <td>anyone who joins</td>
+              </tr>
+              <tr>
+                <td>Gold</td>
+                <td>Rp 1.000.000</td>
+                <td>10%</td>
+                <td>Rp 50.000</td>
+                <td>28</td>
+              </tr>
+              <tr>
+                <td>Black</td>
+                <td>Rp 3.000.000</td>
+                <td>15%</td>
+                <td>Rp 100.000</td>
+                <td>0</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <ul style="margin-top: 12px">
+          <li>
+            Tier spend is what the Member paid for Services in the last 12
+            months, minus refunds. Products, the Delivery fee and anything
+            covered by Points or a Birthday reward are left out.
+          </li>
+          <li>
+            Orders from before joining count toward Tier, so a regular can start
+            at Gold. They earn no Points.
+          </li>
+          <li>
+            Tier is worked out fresh each time. A paid Order can raise it; old
+            Orders ageing out can lower it.
+          </li>
+          <li>
+            The thresholds rest on under three months of data. At the average
+            Order, Gold is about 7 Orders a year and Black about 19.
+          </li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Points</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Rule</th>
+                <th>Decision</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Worth</td>
+                <td>1 Point takes Rp 1 off Services</td>
+              </tr>
+              <tr>
+                <td>Earned on</td>
+                <td>Money paid for Services, rounded down to a whole Point</td>
+              </tr>
+              <tr>
+                <td>Earned when</td>
+                <td>
+                  The Order turns paid, at the Tier held at that moment. Only
+                  Orders paid after joining.
+                </td>
+              </tr>
+              <tr>
+                <td>Spent on</td>
+                <td>
+                  Services only, any amount up to all of them. Never Products or
+                  the Delivery fee.
+                </td>
+              </tr>
+              <tr>
+                <td>Spent where</td>
+                <td>
+                  At the counter, after a Phone code sent to the Member's phone
+                </td>
+              </tr>
+              <tr>
+                <td>Order of discounts</td>
+                <td>Campaigns, then the Birthday reward, then Points</td>
+              </tr>
+              <tr>
+                <td>Expiry</td>
+                <td>
+                  The whole balance, 12 months after the Member's last paid
+                  Order
+                </td>
+              </tr>
+              <tr>
+                <td>Refund</td>
+                <td>
+                  Points earned on the refunded Lines are taken back; Points
+                  spent on them are returned. The balance can go below zero.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>One Order, worked through</h3>
+        <p>
+          A Silver Member with 50.000 Points brings two pairs of shoes and buys
+          laces.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Line</th>
+                <th class="num">Services</th>
+                <th class="num">Other</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Two Services</td>
+                <td class="num">200.000</td>
+                <td class="num"></td>
+              </tr>
+              <tr>
+                <td>Campaign</td>
+                <td class="num">− 20.000</td>
+                <td class="num"></td>
+              </tr>
+              <tr>
+                <td>Points used</td>
+                <td class="num">− 50.000</td>
+                <td class="num"></td>
+              </tr>
+              <tr>
+                <td>Product (laces)</td>
+                <td class="num"></td>
+                <td class="num">30.000</td>
+              </tr>
+              <tr>
+                <td>Delivery fee</td>
+                <td class="num"></td>
+                <td class="num">10.000</td>
+              </tr>
+              <tr class="total">
+                <td>Paid</td>
+                <td class="num">130.000</td>
+                <td class="num">40.000</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <ul style="margin-top: 12px">
+          <li>The Member pays Rp 170.000 with one PaymentMethod.</li>
+          <li>
+            They earn 5% of Rp 130.000 = 6.500 Points. The laces and the
+            Delivery fee earn nothing.
+          </li>
+          <li>Tier spend grows by Rp 130.000.</li>
+          <li>
+            If one Service is refunded later, its share of the 6.500 Points is
+            taken back and its share of the 50.000 Points used is returned.
+          </li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Birthday reward</h2>
+        <ul>
+          <li>
+            Rp 25.000 Silver, Rp 50.000 Gold, Rp 100.000 Black, by the Tier held
+            on the birthday.
+          </li>
+          <li>Off the Services on one Order. Anything left unused is lost.</li>
+          <li>Usable for 30 days from the birthday, once a year.</li>
+          <li>
+            Only for a Member with a paid Order in the 12 months before the
+            birthday.
+          </li>
+          <li>
+            The birth date is entered once at joining. Only an admin can correct
+            it.
+          </li>
+          <li>
+            No message is sent. It shows on the Member page and the POS offers
+            it when the Member's phone is entered.
+          </li>
+          <li>
+            It has no code and belongs to one Member, so it is not a Voucher.
+          </li>
+        </ul>
+      </section>
+
+      <p class="part">Part 2 · How a Customer meets it</p>
+
+      <section>
+        <h2>Joining</h2>
+        <ol>
+          <li>
+            The Customer scans a QR on the Receipt or at the counter, or follows
+            the link on the Track page or in the Pickup notice.
+          </li>
+          <li>
+            On the Member page they enter phone, name and full birth date. The
+            page states the terms; there is no consent tick.
+          </li>
+          <li>A Phone code arrives on WhatsApp. They type it in.</li>
+          <li>
+            They are a Silver Member, or higher if their past 12 months already
+            reach a threshold. A phone the shop has never seen becomes a new
+            Customer.
+          </li>
+        </ol>
+        <h3>Phone code rules</h3>
+        <ul>
+          <li>Six digits, valid 5 minutes, dead after 5 wrong tries.</li>
+          <li>Resend after 60 seconds, at most 5 codes per phone per day.</li>
+          <li>
+            A Vercel WAF limit per IP on the public routes, so nobody can run up
+            the bill.
+          </li>
+          <li>
+            A number without WhatsApp can't join for now. Failed codes are
+            counted.
+          </li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Member page</h2>
+        <ul>
+          <li>
+            Lives on the public website at <code>fresclean.id/member</code>, in
+            the new site app in this repo. Membership waits for that website to
+            be rebuilt (decided 2026-11-30).
+          </li>
+          <li>
+            Shows Tier, Points, the date the Points expire, progress to the next
+            Tier and a waiting Birthday reward.
+          </li>
+          <li>
+            Sign in with phone and a Phone code. Stays signed in 30 days on that
+            browser.
+          </li>
+          <li>
+            Later, a Member can add a Passkey and sign in with it, with no
+            WhatsApp message sent. The Phone code stays for joining, a new
+            phone and a lost Passkey (#269).
+          </li>
+          <li>
+            Built so a Request Pickup button can be added once courier
+            scheduling exists.
+          </li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>At the counter</h2>
+        <ul>
+          <li>
+            When the cashier enters a Member's phone in the POS, the Cart shows
+            their Tier, Points and any waiting Birthday reward.
+          </li>
+          <li>
+            Use Points sends a Phone code to the Member. The Member reads it
+            out, the cashier types it in, and chooses how many Points to use.
+          </li>
+          <li>
+            The Receipt prints Points earned on this Order and the new balance.
+            For a Customer who is not a Member it prints a QR with what they
+            would have earned.
+          </li>
+          <li>Staff can be Members like anyone else.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>For an admin</h2>
+        <ul>
+          <li>
+            The Customer detail page shows Tier, Tier spend, Points and every
+            entry: earned, used, taken back, returned, expired, adjusted.
+          </li>
+          <li>
+            An admin can add or remove Points with a required reason, for
+            example after a Complaint.
+          </li>
+          <li>
+            An admin can change the rates, thresholds and Birthday reward
+            amounts. A change applies from then on and records who made it and
+            when.
+          </li>
+          <li>
+            An admin changes a Member's phone number; it saves only after the
+            new number passes a Phone code.
+          </li>
+          <li>Reports gain one figure: total unspent Points.</li>
+        </ul>
+      </section>
+
+      <p class="part">Part 3 · Building it</p>
+
+      <section>
+        <h2>The code sender</h2>
+        <ul>
+          <li>
+            The app knows one thing: send this code to this phone. Which
+            provider does it is chosen by env, like
+            <code>PAYMENT_GATEWAY</code>.
+          </li>
+          <li>
+            The first build ships a mock. It shows the code on a dev page
+            instead of sending it, like <code>PAYMENT_GATEWAY_MOCK</code>.
+          </li>
+          <li>
+            The mock is ignored on Production, so nobody can join there until a
+            real sender is connected.
+          </li>
+        </ul>
+        <h3>What was found about real senders</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Route</th>
+                <th>Cost per code</th>
+                <th>Note</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Meta Cloud API, direct</td>
+                <td>about Rp 357 + 11% PPN</td>
+                <td>
+                  Official, no monthly fee. A reseller's figure, not Meta's own
+                  rate card.
+                </td>
+              </tr>
+              <tr>
+                <td>Twilio Verify</td>
+                <td>about Rp 800 + WhatsApp fee</td>
+                <td>
+                  Official, makes and checks the code, SMS fallback. Indonesia
+                  rate not confirmed.
+                </td>
+              </tr>
+              <tr>
+                <td>Indonesian partner</td>
+                <td>quote only</td>
+                <td>Rupiah invoice, local support.</td>
+              </tr>
+              <tr>
+                <td>Linked-device gateways</td>
+                <td>flat monthly</td>
+                <td>Unofficial; the number can be banned. Not to be used.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="muted" style="margin-top: 12px">
+          A new Meta account is held to 250 recipients a day until the business
+          is verified.
+        </p>
+      </section>
+
+      <section>
+        <h2>Slices, one ticket each</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Slice</th>
+                <th>What a person can do after it</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1 · Phone codes and joining</td>
+                <td>
+                  Join on the Member page with a mocked code, sign in again, see
+                  Silver and 0 Points. Admin sees who is a Member.
+                </td>
+              </tr>
+              <tr>
+                <td>2 · Tier and earning</td>
+                <td>
+                  A paid Order adds Points at the Member's Tier. Tier follows
+                  the last 12 months. The Receipt prints Points. Admin sees the
+                  entries, adjusts Points, edits the settings, and Reports show
+                  unspent Points.
+                </td>
+              </tr>
+              <tr>
+                <td>3 · Using Points</td>
+                <td>
+                  The cashier takes Points off the Services after a Phone code.
+                  A Refund takes back and returns Points. Balances expire.
+                </td>
+              </tr>
+              <tr>
+                <td>4 · Birthday reward</td>
+                <td>
+                  A Member sees the reward for 30 days from their birthday and
+                  the cashier applies it.
+                </td>
+              </tr>
+              <tr>
+                <td>5 · Passkey (not needed for launch)</td>
+                <td>
+                  A Member adds a Passkey on the Member page and signs in with
+                  it. The Phone code stays as the fallback (#269).
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="muted" style="margin-top: 12px">
+          Nothing is announced to Customers until all four are done and a real
+          sender is connected. The join links on the Receipt, Track page and
+          Pickup notice go live with the launch.
+        </p>
+      </section>
+
+      <section>
+        <h2>To settle while building</h2>
+        <ul>
+          <li>
+            <strong>When Points leave the balance.</strong> An Order can be
+            created unpaid, and discounts settle only once every Line has a
+            price (ADR-0018). Default: Points are chosen when the cashier takes
+            payment and leave the balance when the Order turns paid, the way
+            Voucher codes are claimed (ADR-0028).
+          </li>
+          <li>
+            <strong>One Phone code per payment.</strong> Default: one code
+            covers both the Birthday reward and Points on that Order.
+          </li>
+          <li>
+            <strong>Each Line's share.</strong> Points and the Birthday reward
+            have to be spread across the Service Lines, as discounts are today,
+            so a Refund knows what to return for one Line.
+          </li>
+          <li>
+            <strong>A Customer the POS did not create.</strong> Today every
+            Customer has a Store they first came to and the User who created
+            them. A self-registered one has neither.
+          </li>
+          <li>
+            <strong>29 February birthdays.</strong> Default: the reward starts
+            on 28 February in other years.
+          </li>
+          <li>
+            <strong>Five near-duplicate phone pairs on prod.</strong> One
+            person's spend is split in two; worth merging before launch.
+          </li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Out of scope</h2>
+        <ul>
+          <li>
+            Courier pickup requests. They wait for the courier scheduling
+            system.
+          </li>
+          <li>Using Points when paying online from the Track page</li>
+          <li>SMS, and any way to join without WhatsApp</li>
+          <li>A birthday or offer message on WhatsApp</li>
+          <li>Points on Products, transferring Points, cashing them out</li>
+          <li>A paid membership, or a Tier kept for a fixed year</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Done when</h2>
+        <ul class="check">
+          <li>
+            On dev with the mock sender: a new phone joins, signs out, signs in
+            again, and sees Silver
+          </li>
+          <li>
+            A Customer with Rp 1.000.000 of paid Services in the last 12 months
+            joins and sees Gold with 0 Points
+          </li>
+          <li>
+            The worked Order above pays Rp 170.000, earns 6.500 Points and adds
+            Rp 130.000 to Tier spend
+          </li>
+          <li>
+            Points can't be used without the right Phone code, and never on a
+            Product or the Delivery fee
+          </li>
+          <li>
+            Refunding one Service takes back the Points it earned and returns
+            the Points used on it
+          </li>
+          <li>A Member with no paid Order for 12 months has 0 Points</li>
+          <li>
+            The Birthday reward appears on the birthday, works once, and is gone
+            after 30 days
+          </li>
+          <li>
+            Changing a rate changes the next paid Order and no earlier entry
+          </li>
+          <li>
+            On Production with no real sender set, the Member page refuses to
+            send a code
+          </li>
+          <li>
+            <code>bun run test</code>, <code>bun run type-check</code>,
+            <code>bun x ultracite check</code> pass
+          </li>
+        </ul>
+      </section>
+    </main>
+  </body>
+</html>
