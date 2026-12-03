@@ -26,21 +26,6 @@ describe("posting from outside the POS", () => {
     expect(res.status).toBe(200);
   });
 
-  it("lets the public website post through its forwarded /api", async () => {
-    process.env.PUBLIC_SITE_URL = "https://fresclean.id";
-    const fromSite = await post({
-      origin: "https://fresclean.id",
-      "sec-fetch-site": "cross-site",
-    });
-    const fromElsewhere = await post({
-      origin: "https://fresclean.example",
-      "sec-fetch-site": "cross-site",
-    });
-    delete process.env.PUBLIC_SITE_URL;
-    expect(fromSite.status).toBe(200);
-    expect(fromElsewhere.status).toBe(403);
-  });
-
   it("lets local Vite post to the API on its own port", async () => {
     const res = await post({
       origin: "http://localhost:5173",

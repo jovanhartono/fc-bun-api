@@ -2,6 +2,6 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "bunVersion": "1.4.x",
   "regions": ["sin1"],
-  "buildCommand": "payload migrate && payload build",
-  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- ."
+  "buildCommand": "bun run payload migrate && bun run payload build",
+  "ignoreCommand": "git diff --quiet ${VERCEL_GIT_PREVIOUS_SHA:-HEAD^} HEAD -- ."
 }

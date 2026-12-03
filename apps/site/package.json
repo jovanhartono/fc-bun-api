@@ -5,7 +5,6 @@
   "type": "module",
   "scripts": {
     "dev": "vite dev",
-    "build": "payload build",
     "start": "node .output/server/index.mjs",
     "payload": "payload",
     "generate:importmap": "payload generate:importmap",

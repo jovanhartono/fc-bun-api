@@ -19,7 +19,7 @@ export default buildConfig({
       ),
     },
   },
-  // /api belongs to the POS, forwarded so the Member page can sign in on this address.
+  // /api belongs to the POS, forwarded so pages that sign in later stay on this address.
   routes: { api: "/cms-api" },
   collections: [Users, Media],
   globals: [Home],
@@ -28,8 +28,10 @@ export default buildConfig({
     outputFile: path.resolve(import.meta.dirname, "payload-types.ts"),
   },
   db: postgresAdapter({
-    // Not DATABASE_URL: Payload's schema push must never reach the POS database.
+    // Not DATABASE_URL: Payload's tables must never reach the POS database.
     pool: { connectionString: process.env.PAYLOAD_DATABASE_URL },
+    // A laptop's schema push into the shared dev database makes Preview builds skip migrate.
+    push: false,
     migrationDir: path.resolve(import.meta.dirname, "migrations"),
   }),
   storage: [

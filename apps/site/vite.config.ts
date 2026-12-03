@@ -14,7 +14,10 @@ if (existsSync(envFile)) {
   process.loadEnvFile(envFile);
 }
 
-const posApiUrl = process.env.POS_API_URL;
+// A laptop without apps/site/.env still starts with the rest of `bun run dev`.
+const posApiUrl =
+  process.env.POS_API_URL ??
+  (process.env.VERCEL ? undefined : "http://localhost:8000");
 if (!posApiUrl) {
   throw new Error("POS_API_URL is required");
 }
@@ -37,9 +40,6 @@ export default defineConfig(
           },
         }),
       ],
-      resolve: {
-        alias: { "@/": `${path.resolve(import.meta.dirname, "src")}/` },
-      },
       server: { port: 3000 },
     }),
     {
