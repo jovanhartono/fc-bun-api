@@ -18,6 +18,20 @@ export const listStores = () =>
     orderBy: { id: "asc" },
   });
 
+export const listActiveStores = () =>
+  db.query.storesTable.findMany({
+    columns: {
+      address: true,
+      code: true,
+      latitude: true,
+      longitude: true,
+      name: true,
+      phone_number: true,
+    },
+    where: { is_active: true },
+    orderBy: { id: "asc" },
+  });
+
 export const insertStore = (values: InferInsertModel<typeof storesTable>) =>
   db.insert(storesTable).values(values).returning();
 

@@ -4,12 +4,15 @@ import type { storesTable } from "@/db/schema";
 import {
   findStoreById,
   insertStore,
+  listActiveStores,
   listStores,
   updateStoreById,
   updateStoreIsActive,
 } from "@/modules/stores/store.repository";
 
 export const getStores = () => listStores();
+
+export const getActiveStores = () => listActiveStores();
 
 export const getStoreById = (id: number) => findStoreById(id);
 

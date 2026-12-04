@@ -4,7 +4,7 @@ Guidance for coding agents working anywhere in this repository. `CLAUDE.md` syml
 
 ## Overview
 
-**Fresclean** is a Bun monorepo for a multi-store cleaning, restoration, and repair shop — customers drop off footwear, bags, hats, and luggage, the shop treats them, they collect. It is **not** a laundry: the unit of work is an individual **Item** tracked through named treatments, not a load of garments. An API server (`@fresclean/api`) plus an admin web dashboard (`@fresclean/web`) that consumes it as a workspace dependency for shared types, Zod schemas, and the typed RPC client.
+**Fresclean** is a Bun monorepo for a multi-store cleaning, restoration, and repair shop — customers drop off footwear, bags, hats, and luggage, the shop treats them, they collect. It is **not** a laundry: the unit of work is an individual **Item** tracked through named treatments, not a load of garments. An API server (`@fresclean/api`) plus an admin web dashboard (`@fresclean/web`) that consumes it as a workspace dependency for shared types, Zod schemas, and the typed RPC client. The public website (`@fresclean/site`, `apps/site`) is TanStack Start with Payload 4 beta inside it (ADR-0033), on its own Vercel project.
 
 See `GLOSSARY.md` for the domain vocabulary — **Item**, **Order**, **OrderService** and the rest have precise meanings here, and using them loosely is the most common way to get the model wrong.
 
@@ -19,7 +19,7 @@ bun x ultracite check
 
 A change is done when the last three pass from the repo root. The pre-commit hook only runs `ultracite fix` on staged files.
 
-**Dependency pins:** `bun update --latest` downgrades packages on an `rc` dist-tag. drizzle-orm/drizzle-kit stay pinned at `1.0.0-rc.5`; bump them by hand, on purpose. `oxc-transform-react` (the React Compiler, `apps/web`) must stay in `@vitejs/plugin-react`'s peer range; bump the two together.
+**Dependency pins:** `bun update --latest` downgrades packages on an `rc` dist-tag. drizzle-orm/drizzle-kit stay pinned at `1.0.0-rc.5`; bump them by hand, on purpose. `oxc-transform-react` (the React Compiler, `apps/web`) must stay in `@vitejs/plugin-react`'s peer range; bump the two together. `payload` and every `@payloadcms/*` package (`apps/site`) stay on one exact beta version; bump them together, by hand.
 
 ## Environment Variables
 
@@ -42,6 +42,15 @@ Each gateway dashboard's notification URL is `https://pos.fresclean.id/api/webho
 
 Laptop-only, for the drizzle CLI: `DATABASE_URL_DEV` / `DATABASE_URL_PROD`.
 
+The website (`apps/site`, its own Vercel project) reads:
+
+- `PAYLOAD_DATABASE_URL` - Payload's own Neon database, never the POS one; Preview and Development share the dev one. Each build runs `payload migrate` first
+- `PAYLOAD_SECRET` - signs admin sessions
+- `POS_API_URL` - the POS address (`https://pos.fresclean.id`); the site forwards `/api/*` there and reads Stores from it. Read at build time too, so changing it needs a redeploy
+- `CDN_BASE_URL`, `S3_*` - the same values as the POS in that environment. Uploads land under `site/media/` with no `dev/`/`prod/` prefix: the bucket already says which environment, and the photo sweep only lists `<env>/orders/`
+
+Locally the site runs on port 3000 against a local Postgres, reading `apps/site/.env` (see `.env.example`; the storage lines are the same as `packages/server/.env`). Payload never pushes its schema: change a collection, then `bun run payload migrate:create` and `bun run payload migrate` in `apps/site`, and commit the migration.
+
 ## Deployment Regions
 
 Both services run in Singapore — `ap-southeast-1`, Vercel region `sin1` — as does Neon. Photos live in Cloudflare R2 (APAC), served via `https://cdn.fresclean.id`.
@@ -51,6 +60,8 @@ Each environment has its own bucket, `fresclean-prod` and `fresclean-dev`, and a
 Indonesian ISPs block `*.r2.dev`, so the bucket's r2.dev URL stays off; photos go through the custom domains and uploads through `<account>.r2.cloudflarestorage.com`. Cloudflare keeps a photo for a year at the edge and in the browser (`immutable`), since a key's photo never changes; errors aren't cached.
 
 The API's region is pinned by the top-level `"regions": ["sin1"]` in `vercel.json` (`services.*` takes no `regions` key; without it Vercel falls back to `iad1`, a cross-region hop to Neon on every order).
+
+The website is a second Vercel project with Root Directory `apps/site`, configured by `apps/site/vercel.json` (`sin1`). Its ignore step skips builds when nothing under `apps/site` changed, so a POS release doesn't redeploy it. Its pages carry no `noindex`, unlike the POS; only `/admin` and `/cms-api` do. On an empty database `/admin` offers "Create first user" to whoever arrives first, so create the admin on the login-protected deployment URL before a domain points at it.
 
 The API is a plain Bun function, not a Docker container: a container bills its memory until 5 quiet minutes pass, which at the counter's pace meant every open hour.
 

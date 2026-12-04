@@ -4,7 +4,14 @@ import core from "ultracite/oxlint/core";
 export default defineConfig({
   env: core.env,
   extends: [core],
-  ignorePatterns: core.ignorePatterns,
+  ignorePatterns: [
+    ...core.ignorePatterns,
+    // Payload and TanStack rewrite these on every generate.
+    "apps/site/src/app/_payload/importMap.js",
+    "apps/site/src/migrations/**",
+    "apps/site/src/payload-types.ts",
+    "apps/site/src/routeTree.gen.ts",
+  ],
   globals: { Bun: "readonly" },
   overrides: [
     {
