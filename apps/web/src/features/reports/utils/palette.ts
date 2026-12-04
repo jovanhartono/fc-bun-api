@@ -30,11 +30,13 @@ export const CHART_PALETTE = [
 export const CHART_OTHER_COLOR = "var(--chart-other)";
 
 // A QC reject is caught in the shop (amber); a Complaint reached the Customer (red).
+// A pile that grew is red, one that shrank green: the owner asked for plain colours.
 export const QC_COLORS = {
-  arrived: CHART_OTHER_COLOR,
   passes: "var(--primary)",
   qcRejects: "var(--warning)",
   complaints: "var(--destructive)",
+  grew: "var(--destructive)",
+  shrank: "var(--success)",
 } as const;
 
 // A stacked chart colours its four biggest series and greys the rest, so the

@@ -213,6 +213,24 @@ const fetchQcRejectsReport = async (
   return toPaginated(response);
 };
 
+type QcRejectsRange = Omit<FetchQcRejectsQuery, "limit" | "offset">;
+
+const fetchAllQcRejects = async (range: QcRejectsRange) => {
+  const fetchPage = (offset: number) =>
+    fetchQcRejectsReport({ ...range, limit: QC_REJECTS_PAGE_SIZE, offset });
+  const first = await fetchPage(0);
+  const offsets: number[] = [];
+  for (
+    let offset = QC_REJECTS_PAGE_SIZE;
+    offset < first.meta.total;
+    offset += QC_REJECTS_PAGE_SIZE
+  ) {
+    offsets.push(offset);
+  }
+  const rest = await Promise.all(offsets.map(fetchPage));
+  return [first, ...rest].flatMap((page) => page.items);
+};
+
 export const reportsQueries = {
   overview: (query: FetchReportOverviewQuery) =>
     queryOptions({
@@ -290,6 +308,12 @@ export const reportsQueries = {
     queryOptions({
       queryKey: reportsKeys.qcRejects(query),
       queryFn: () => fetchQcRejectsReport(query),
+      staleTime: REPORT_STALE_TIME,
+    }),
+  qcRejectsAll: (range: QcRejectsRange) =>
+    queryOptions({
+      queryKey: [...reportsKeys.qcRejects(range), "all"],
+      queryFn: () => fetchAllQcRejects(range),
       staleTime: REPORT_STALE_TIME,
     }),
   workerProductivity: (query: FetchReportRangeQuery) =>

@@ -403,6 +403,7 @@ describe("the Quality report", () => {
       {
         user_id: bayu,
         user_name: "Bayu",
+        avatar_url: null,
         checks: 4,
         days_checked: 4,
         per_day: 1,
@@ -416,6 +417,7 @@ describe("the Quality report", () => {
         // Citra passed her own redo of Adi's pair: a Self-pass.
         user_id: citra,
         user_name: "Citra",
+        avatar_url: null,
         checks: 4,
         days_checked: 4,
         per_day: 1,
@@ -428,6 +430,7 @@ describe("the Quality report", () => {
       {
         user_id: adi,
         user_name: "Adi",
+        avatar_url: null,
         checks: 2,
         days_checked: 2,
         per_day: 1,
@@ -578,6 +581,7 @@ describe("the QC rejects list", () => {
         item_model: null,
         item_color: null,
         item_size: null,
+        service_id: shop.repairServiceId,
         service_name: "Repair",
         store_code: "KMG",
         store_name: "Fresclean Kemang",
@@ -597,6 +601,7 @@ describe("the QC rejects list", () => {
         item_model: null,
         item_color: null,
         item_size: null,
+        service_id: shop.serviceId,
         service_name: "Deep Clean",
         store_code: "KMG",
         store_name: "Fresclean Kemang",
@@ -615,6 +620,7 @@ describe("the QC rejects list", () => {
         item_model: null,
         item_color: null,
         item_size: null,
+        service_id: shop.serviceId,
         service_name: "Deep Clean",
         store_code: "KMG",
         store_name: "Fresclean Kemang",

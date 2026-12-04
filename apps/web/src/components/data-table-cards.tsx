@@ -40,6 +40,7 @@ interface DataTableCardsProps<TData extends RowData> {
   isRowActive?: (row: TData) => boolean;
   isGrouped?: boolean;
   renderCard?: (row: TData) => ReactNode;
+  rowLimit?: number;
 }
 
 const GROUPED_ROW_CLASS =
@@ -155,6 +156,7 @@ export const DataTableCards = <TData extends RowData>({
   isRowActive,
   isGrouped,
   renderCard,
+  rowLimit,
 }: DataTableCardsProps<TData>) => {
   if (isLoading) {
     return (
@@ -197,7 +199,7 @@ export const DataTableCards = <TData extends RowData>({
     );
   }
 
-  const { rows } = table.getRowModel();
+  const rows = table.getRowModel().rows.slice(0, rowLimit);
 
   if (rows.length === 0 && noMatch) {
     return <div className={cn("lg:hidden", CONTENT_FADE)}>{noMatch}</div>;

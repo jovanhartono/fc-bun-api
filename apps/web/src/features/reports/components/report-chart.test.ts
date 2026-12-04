@@ -1,6 +1,38 @@
 import { describe, expect, it } from "bun:test";
 
-import { axisTicks } from "@/features/reports/components/report-chart";
+import {
+  axisTicks,
+  stackExtent,
+} from "@/features/reports/components/report-chart";
+
+const series = (key: string, values: number[]) => ({
+  key,
+  name: key,
+  color: "",
+  values,
+});
+
+describe("stack extent", () => {
+  it("stacks positive parts up from zero", () => {
+    expect(stackExtent([series("a", [3]), series("b", [4])], 0)).toEqual({
+      top: 7,
+      bottom: 0,
+    });
+  });
+
+  it("stacks negative parts down from zero", () => {
+    expect(
+      stackExtent([series("grew", [0]), series("shrank", [-5])], 0)
+    ).toEqual({ top: 0, bottom: -5 });
+  });
+
+  it("keeps a mixed stack's two sides apart", () => {
+    expect(stackExtent([series("a", [6]), series("b", [-2])], 0)).toEqual({
+      top: 6,
+      bottom: -2,
+    });
+  });
+});
 
 const shown = (labels: string[], slot: number) =>
   axisTicks(labels, slot).map(({ label }) => label);

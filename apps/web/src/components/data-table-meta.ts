@@ -46,6 +46,8 @@ declare module "@tanstack/react-table" {
     // The column's share of the table on a wide screen, and the narrowest it
     // gets before the table scrolls sideways instead.
     width?: ColumnWidth;
+    // What the header's number counts, shown on hover and read after the name.
+    help?: string;
     // Extra classes for the desktop table th/td (e.g. sticky columns).
     headerClassName?: string;
     cellClassName?: string;

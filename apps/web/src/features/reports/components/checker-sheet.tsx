@@ -1,7 +1,7 @@
 import { Section } from "@/components/section";
 import type { QualityReport } from "@/features/reports/api";
 import { KpiCard, KpiRow } from "@/features/reports/components/kpi-card";
-import { QcPerDayChart } from "@/features/reports/components/qc-per-day-chart";
+import { CheckerChecksChart } from "@/features/reports/components/qc-per-day-chart";
 import { QcRejectsList } from "@/features/reports/components/qc-rejects-sheet";
 import {
   numberFormatter,
@@ -22,24 +22,24 @@ interface CheckerSheetTarget {
 
 export const useOpenCheckerSheet = () => {
   const openSheet = useSheet((s) => s.openSheet);
-  return (target: CheckerSheetTarget, qcOffset = 0) =>
+  return (target: CheckerSheetTarget, qcServiceId?: number | null) =>
     openSheet({
       title: target.row.user_name,
       description: `Checker · ${rangeLabel(target.from, target.to)}`,
       content: () => (
-        <CheckerSheetContent target={target} qcOffset={qcOffset} />
+        <CheckerSheetContent target={target} qcServiceId={qcServiceId} />
       ),
     });
 };
 
 interface CheckerSheetContentProps {
   target: CheckerSheetTarget;
-  qcOffset: number;
+  qcServiceId?: number | null;
 }
 
 const CheckerSheetContent = ({
   target,
-  qcOffset,
+  qcServiceId,
 }: CheckerSheetContentProps) => {
   const openCheckerSheet = useOpenCheckerSheet();
   const { row } = target;
@@ -59,16 +59,16 @@ const CheckerSheetContent = ({
       </KpiRow>
 
       <Section title="Checks Each Day">
-        <QcPerDayChart rows={row.days} bucket={target.bucket} />
+        <CheckerChecksChart rows={row.days} bucket={target.bucket} />
       </Section>
 
       <Section title="QC Rejects" count={numberFormatter.format(row.rejects)}>
         <QcRejectsList
           key={row.user_id}
-          initialOffset={qcOffset}
+          openServiceId={qcServiceId}
           back={{
             label: row.user_name,
-            onClick: (offset) => openCheckerSheet(target, offset),
+            onClick: (serviceId) => openCheckerSheet(target, serviceId),
           }}
           target={{
             from: target.from,

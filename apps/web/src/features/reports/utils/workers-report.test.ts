@@ -441,7 +441,6 @@ describe("top Services and Other", () => {
           worked: true,
           total: 10,
           services: [svc(1, 6), svc(2, 3), svc(3, 1)],
-          by_store: [],
           store_average: 8,
         },
         {
@@ -449,7 +448,6 @@ describe("top Services and Other", () => {
           worked: false,
           total: null,
           services: [],
-          by_store: [],
           store_average: 7,
         },
         {
@@ -457,7 +455,6 @@ describe("top Services and Other", () => {
           worked: true,
           total: 0,
           services: [],
-          by_store: [],
           store_average: null,
         },
       ],

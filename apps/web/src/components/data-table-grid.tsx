@@ -9,7 +9,7 @@ import { Link } from "@tanstack/react-router";
 import type { LinkProps } from "@tanstack/react-router";
 import { flexRender } from "@tanstack/react-table";
 import type { RowData, Table as TanstackTable } from "@tanstack/react-table";
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
 import type { ReactNode } from "react";
 
 import type { DataTableFeatures } from "@/components/data-table-features";
@@ -25,6 +25,11 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { CONTENT_FADE, staleFade } from "@/lib/content-fade";
 import { isListKeyBlocked } from "@/lib/list-keys";
 import { cn } from "@/lib/utils";
@@ -44,6 +49,7 @@ interface DataTableGridProps<TData extends RowData> {
   onRowOpen?: (row: TData) => void;
   isInsideCard?: boolean;
   isRowActive?: (row: TData) => boolean;
+  rowLimit?: number;
   footer?: ReactNode;
 }
 
@@ -78,6 +84,28 @@ const SortIcon = ({ sortState }: SortIconProps) => (
     className={cn("size-3", !sortState && "opacity-50")}
     strokeWidth={2}
   />
+);
+
+interface HelpLabelProps {
+  label: ReactNode;
+  help: string;
+  helpId: string;
+  // Inside the sort button a second button would be invalid, so the label is
+  // plain text there and the sort button carries the description instead.
+  isInButton: boolean;
+}
+
+const HelpLabel = ({ label, help, helpId, isInButton }: HelpLabelProps) => (
+  <Tooltip>
+    <TooltipTrigger
+      render={isInButton ? <span /> : undefined}
+      aria-describedby={isInButton ? undefined : helpId}
+      className="cursor-help underline decoration-dotted underline-offset-4"
+    >
+      {label}
+    </TooltipTrigger>
+    <TooltipContent>{help}</TooltipContent>
+  </Tooltip>
 );
 
 interface SkeletonLinesProps {
@@ -121,13 +149,16 @@ export const DataTableGrid = <TData extends RowData>({
   onRowOpen,
   isInsideCard,
   isRowActive,
+  rowLimit,
   footer,
 }: DataTableGridProps<TData>) => {
   const isRowOpenable = getRowLink !== undefined || onRowOpen !== undefined;
   const frameRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLTableSectionElement>(null);
+  const idPrefix = useId();
   const [focusedIndex, setFocusedIndex] = useState(-1);
-  const { rows } = table.getRowModel();
+  const { rows: allRows } = table.getRowModel();
+  const rows = allRows.slice(0, rowLimit);
   const rowCount = rows.length;
 
   // While a row is open in the sheet over the list, its fill is the only marker; on
@@ -143,13 +174,15 @@ export const DataTableGrid = <TData extends RowData>({
     // oxlint-disable-next-line react/set-state-in-effect -- reset on new rows only
     resetFocus();
     // oxlint-disable-next-line react/exhaustive-effect-dependencies -- new rows are what triggers the reset
-  }, [rows]);
+  }, [allRows]);
   useEffect(() => {
     if (activeIndex >= 0) {
       // oxlint-disable-next-line react/set-state-in-effect -- the ring follows the row opened in the sheet
       setFocusedIndex(activeIndex);
     }
   }, [activeIndex]);
+  // Show Fewer can hide the row in the ring; it waits on the last row shown.
+  const ringIndex = Math.min(focusedIndex, rowCount - 1);
 
   useEffect(() => {
     // J/K walk the rows and Enter opens the one in the ring, so a cashier
@@ -173,11 +206,12 @@ export const DataTableGrid = <TData extends RowData>({
       }
       if (event.key === "j" || event.key === "k") {
         event.preventDefault();
-        setFocusedIndex((current) =>
-          event.key === "j"
-            ? Math.min(current + 1, rowCount - 1)
-            : Math.max(current - 1, 0)
-        );
+        setFocusedIndex((current) => {
+          const from = Math.min(current, rowCount - 1);
+          return event.key === "j"
+            ? Math.min(from + 1, rowCount - 1)
+            : Math.max(from - 1, 0);
+        });
         return;
       }
       // Only when nothing else has focus: Enter on a focused button (Next,
@@ -202,13 +236,13 @@ export const DataTableGrid = <TData extends RowData>({
   }, [rowCount]);
 
   useEffect(() => {
-    if (focusedIndex < 0) {
+    if (ringIndex < 0) {
       return;
     }
-    bodyRef.current?.children[focusedIndex]?.scrollIntoView({
+    bodyRef.current?.children[ringIndex]?.scrollIntoView({
       block: "nearest",
     });
-  }, [focusedIndex]);
+  }, [ringIndex]);
 
   const columnCount = table.getAllLeafColumns().length || 1;
   const minWidthRem = tableMinWidthRem(
@@ -250,6 +284,22 @@ export const DataTableGrid = <TData extends RowData>({
                 const sortState = header.column.getIsSorted();
                 const isRight = header.column.columnDef.meta?.align === "right";
                 const width = header.column.columnDef.meta?.width;
+                const help = header.column.columnDef.meta?.help;
+                const helpId = `${idPrefix}-${header.id}-help`;
+                const label = flexRender(
+                  header.column.columnDef.header,
+                  header.getContext()
+                );
+                const shownLabel = help ? (
+                  <HelpLabel
+                    label={label}
+                    help={help}
+                    helpId={helpId}
+                    isInButton={canSort}
+                  />
+                ) : (
+                  label
+                );
                 return (
                   <TableHead
                     key={header.id}
@@ -266,24 +316,24 @@ export const DataTableGrid = <TData extends RowData>({
                         <button
                           type="button"
                           onClick={header.column.getToggleSortingHandler()}
+                          aria-describedby={help ? helpId : undefined}
                           className={cn(
                             "flex items-center gap-1 transition-colors hover:text-foreground",
                             isRight && "ml-auto",
                             sortState && "text-foreground"
                           )}
                         >
-                          {flexRender(
-                            header.column.columnDef.header,
-                            header.getContext()
-                          )}
+                          {shownLabel}
                           <SortIcon sortState={sortState} />
                         </button>
                       ) : (
-                        flexRender(
-                          header.column.columnDef.header,
-                          header.getContext()
-                        )
+                        shownLabel
                       ))}
+                    {help && (
+                      <span id={helpId} className="sr-only">
+                        {help}
+                      </span>
+                    )}
                   </TableHead>
                 );
               })}
@@ -318,7 +368,7 @@ export const DataTableGrid = <TData extends RowData>({
                 <TableRow
                   key={row.id}
                   data-focused={
-                    (activeIndex < 0 && index === focusedIndex) || undefined
+                    (activeIndex < 0 && index === ringIndex) || undefined
                   }
                   data-state={index === activeIndex ? "selected" : undefined}
                   className={cn(

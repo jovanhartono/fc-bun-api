@@ -78,6 +78,8 @@ interface ReportChartProps {
   formatAxis: (value: number) => string;
   // The picked bucket's numbers, or the whole range's when none is picked.
   head: (index: number | null) => ChartHead;
+  // The QC pile chart: a week where arrivals matched checks still has data.
+  hasData?: boolean;
 }
 
 export const valueAt = (series: ChartSeries, index: number | null) =>
@@ -142,6 +144,18 @@ const roundedTop = (x: number, y: number, w: number, h: number, r: number) => {
   return `M${x},${y + h}V${y + radius}Q${x},${y} ${x + radius},${y}H${x + w - radius}Q${x + w},${y} ${x + w},${y + radius}V${y + h}Z`;
 };
 
+const roundedBottom = (
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number
+) => {
+  const radius = Math.min(r, w / 2, h);
+  const b = y + h;
+  return `M${x},${y}V${b - radius}Q${x},${b} ${x + radius},${b}H${x + w - radius}Q${x + w},${b} ${x + w},${b - radius}V${y}Z`;
+};
+
 // Fritsch–Carlson: smooth, and never dips below a zero day.
 const monotonePath = (points: [number, number][]) => {
   const n = points.length;
@@ -190,8 +204,19 @@ export const axisTicks = (labels: string[], slotWidth: number) => {
   return ticks;
 };
 
-const sumAt = (stack: ChartSeries[], index: number) =>
-  stack.reduce((sum, series) => sum + series.values[index], 0);
+export const stackExtent = (stack: ChartSeries[], index: number) => {
+  let top = 0;
+  let bottom = 0;
+  for (const series of stack) {
+    const value = series.values[index];
+    if (value > 0) {
+      top += value;
+    } else {
+      bottom += value;
+    }
+  }
+  return { top, bottom };
+};
 
 interface ChartHeaderProps {
   head: ChartHead;
@@ -362,6 +387,7 @@ export const ReportChart = ({
   average,
   formatAxis,
   head,
+  hasData,
 }: ReportChartProps) => {
   const { ref, width } = useElementWidth();
   const [picked, setPicked] = useState<number | null>(null);
@@ -384,14 +410,17 @@ export const ReportChart = ({
   const plotHeight = height - BOTTOM - TOP;
   const shown = picked !== null && picked < n ? picked : null;
 
-  const values = groups.flat().flatMap((series) => series.values);
-  const isEmpty = values.every((value) => value === 0);
-  const tops = labels.map((_, i) =>
-    Math.max(...groups.map((stack) => sumAt(stack, i)), average?.values[i] ?? 0)
+  const isEmpty = !(
+    hasData ??
+    groups.flat().some((series) => series.values.some((value) => value !== 0))
   );
-  const peak = Math.max(...tops, 1);
+  const extents = labels.flatMap((_, i) =>
+    groups.map((stack) => stackExtent(stack, i))
+  );
+  const averages = average?.values.map((value) => value ?? 0) ?? [];
+  const peak = Math.max(...extents.map((e) => e.top), ...averages, 1);
   // Revenue dips below zero on a day refunds outrun payments.
-  const low = Math.min(...values, 0);
+  const low = Math.min(...extents.map((e) => e.bottom), 0);
   const step = Math.max(niceStep(peak - low, width < 480 ? 3 : 4), 1);
   const yMax = Math.ceil(peak / step) * step;
   const yMin = Math.floor(low / step) * step;
@@ -425,36 +454,52 @@ export const ReportChart = ({
       return groups.flatMap((stack, g) => {
         const x = left + g * (barWidth + barGap);
         const top = stack.findLastIndex((series) => series.values[i] > 0);
-        let base = 0;
+        const bottom = stack.findLastIndex((series) => series.values[i] < 0);
+        let up = 0;
+        let down = 0;
         return stack.flatMap((series, s) => {
           const value = series.values[i];
-          if (value <= 0) {
+          if (value === 0) {
             return [];
           }
-          const y1 = y(base + value);
-          const h = y(base) - y1;
-          base += value;
           const key = `${i}-${series.key}`;
-          // A 1px gap under every part but the top one keeps stacked
-          // colours apart without a stroke eating into the bar.
-          return s === top ? (
+          const style = { opacity, transformOrigin: `0 ${y(0)}px` };
+          const isUp = value > 0;
+          const from = isUp ? up : down;
+          const to = from + value;
+          const barTop = y(isUp ? to : from);
+          const h = y(isUp ? from : to) - barTop;
+          if (isUp) {
+            up = to;
+          } else {
+            down = to;
+          }
+          // A 1px gap between stacked parts keeps their colours apart without
+          // a stroke eating into the bar; the outer part gets the rounded end.
+          return s === (isUp ? top : bottom) ? (
             <path
               key={key}
-              d={roundedTop(x, y1, barWidth, h, radius)}
+              d={(isUp ? roundedTop : roundedBottom)(
+                x,
+                barTop,
+                barWidth,
+                h,
+                radius
+              )}
               fill={series.color}
               className={BAR_MOTION}
-              style={{ opacity, transformOrigin: `0 ${y(0)}px` }}
+              style={style}
             />
           ) : (
             <rect
               key={key}
               x={x}
-              y={y1 + 1}
+              y={isUp ? barTop + 1 : barTop}
               width={barWidth}
               height={Math.max(h - 1, 0.5)}
               fill={series.color}
               className={BAR_MOTION}
-              style={{ opacity, transformOrigin: `0 ${y(0)}px` }}
+              style={style}
             />
           );
         });
