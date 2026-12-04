@@ -1551,7 +1551,7 @@ export const getWorkerDetailReport = async (query: GetWorkerDetailQuery) => {
     isToday ? listItemsInHand({ storeId }) : [],
     listQcChecksOfCleaner({ range, storeId, userId }),
     listUserNames(),
-    listStoreNames(),
+    storeId === undefined ? [] : listStoreNames(),
   ]);
   const userById = new Map(users.map((candidate) => [candidate.id, candidate]));
   const storeName = new Map(stores.map((store) => [store.id, store.name]));
@@ -1563,9 +1563,7 @@ export const getWorkerDetailReport = async (query: GetWorkerDetailQuery) => {
 
   const tallies = tallyWorkers(activity, roleOf, inHand);
   tallyComplaints(tallies, activity.lines);
-  const mine = tallies
-    .filter((t) => t.user_id === userId)
-    .toSorted(byStoreName(storeName));
+  const mine = tallies.filter((t) => t.user_id === userId);
   const myStoreIds = new Set(mine.map((t) => t.store_id));
 
   const { bucket, bucketOf, labels } = dailyBuckets(from, to);
@@ -1608,11 +1606,6 @@ export const getWorkerDetailReport = async (query: GetWorkerDetailQuery) => {
       worked,
       total: inBucket.length > 0 || worked ? inBucket.length : null,
       services: countByService(inBucket),
-      // By the Order's Store, so a day at GRH cleaning BSD Items shows both.
-      by_store: [...myStoreIds].flatMap((id) => {
-        const count = inBucket.filter((line) => line.store_id === id).length;
-        return count > 0 ? [{ store_id: id, count }] : [];
-      }),
       store_average:
         crew.length > 0
           ? round(
@@ -1654,14 +1647,6 @@ export const getWorkerDetailReport = async (query: GetWorkerDetailQuery) => {
     role: user.role,
     bucket,
     facts: personFacts(mine),
-    stores: mine
-      .filter((t) => t.services_processed > 0)
-      .map((t) => ({
-        store_id: t.store_id,
-        store_name: storeName.get(t.store_id) ?? "Unknown",
-        services: t.services_processed,
-      }))
-      .toSorted((a, b) => b.services - a.services),
     buckets,
     services: countByService(myLines),
     qc_rejects: qcRejects,

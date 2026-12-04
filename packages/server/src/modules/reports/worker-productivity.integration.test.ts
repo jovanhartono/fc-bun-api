@@ -719,20 +719,6 @@ describe("the Workers report over August", () => {
       ).toEqual([["2026-08-06", 0.5]]);
     });
 
-    it("draws no stripe for a Store where they worked a day but finished nothing", async () => {
-      const detail = await getWorkerDetailReport({ ...AUGUST, user_id: adi });
-
-      // His 6 August Shift at Bintaro is a day worked there, with no Services.
-      expect(detail.facts.days_worked).toBe(4);
-      expect(detail.stores).toEqual([
-        {
-          store_id: shop.store.id,
-          store_name: "Fresclean Kemang",
-          services: 2,
-        },
-      ]);
-    });
-
     it("refuses a user who does not exist", async () => {
       await expect(detailOf(999_999, shop.store.id)).rejects.toBeInstanceOf(
         NotFoundException
@@ -1203,7 +1189,7 @@ describe("the By Worker view", () => {
   });
 
   describe("his sheet across every Store", () => {
-    it("adds up both Stores and splits each day by the Order's Store", async () => {
+    it("adds up both Stores", async () => {
       const detail = await getWorkerDetailReport({ ...AUGUST, user_id: adi });
       const day = detail.buckets.find(
         (bucket) => bucket.label === "2026-08-17"
@@ -1222,18 +1208,6 @@ describe("the By Worker view", () => {
             complaints: 0,
             complaint_cohort: 2,
           },
-          stores: [
-            {
-              store_id: shop.store.id,
-              store_name: "Fresclean Kemang",
-              services: 11,
-            },
-            {
-              store_id: bintaro.id,
-              store_name: "Fresclean Bintaro",
-              services: 9,
-            },
-          ],
         })
       );
       expect(day).toEqual(
@@ -1241,10 +1215,6 @@ describe("the By Worker view", () => {
           worked: true,
           total: 20,
           store_average: null,
-          by_store: [
-            { store_id: bintaro.id, count: 9 },
-            { store_id: shop.store.id, count: 11 },
-          ],
         })
       );
       expect(detail.services).toEqual([
@@ -1293,7 +1263,6 @@ describe("the By Worker view", () => {
         expect.objectContaining({
           total: 11,
           store_average: 11,
-          by_store: [{ store_id: shop.store.id, count: 11 }],
         })
       );
     });

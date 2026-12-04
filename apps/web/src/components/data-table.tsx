@@ -13,7 +13,9 @@ import type {
 } from "@/components/data-table-features";
 import { DataTableGrid } from "@/components/data-table-grid";
 import { NoMatchState } from "@/components/empty-state";
+import { Button } from "@/components/ui/button";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { cn } from "@/lib/utils";
 
 interface DataTableNoMatch {
   noun: string;
@@ -41,6 +43,9 @@ interface DataTableProps<TData extends RowData> {
   // A search that found nothing is told apart from a list that is empty.
   noMatch?: DataTableNoMatch;
   sortable?: boolean;
+  initialSorting?: SortingState;
+  // Past this many rows the rest fold behind a Show All button.
+  rowLimit?: number;
   cardPrimaryColumnId?: string;
   cardHiddenColumnIds?: string[];
   // Opens the record from anywhere on its row or card.
@@ -94,6 +99,26 @@ const withKindStyles = <TData extends RowData>(
     };
   });
 
+interface ShowAllButtonProps {
+  total: number;
+  isShowingAll: boolean;
+  onToggle: () => void;
+  isInsideCard?: boolean;
+}
+
+const ShowAllButton = ({
+  total,
+  isShowingAll,
+  onToggle,
+  isInsideCard,
+}: ShowAllButtonProps) => (
+  <div className={cn("flex justify-center", isInsideCard && "border-t py-1")}>
+    <Button variant="link" onClick={onToggle}>
+      {isShowingAll ? "Show Fewer" : `Show All ${total}`}
+    </Button>
+  </div>
+);
+
 export const DataTable = <TData extends RowData>({
   columns,
   data,
@@ -107,6 +132,8 @@ export const DataTable = <TData extends RowData>({
   emptyMessage = "Nothing here.",
   noMatch,
   sortable = false,
+  initialSorting,
+  rowLimit,
   cardPrimaryColumnId,
   cardHiddenColumnIds,
   getRowLink,
@@ -117,7 +144,19 @@ export const DataTable = <TData extends RowData>({
   isRowActive,
   footer,
 }: DataTableProps<TData>) => {
-  const [sorting, setSorting] = useState<SortingState>([]);
+  const [sorting, setSorting] = useState(initialSorting ?? []);
+  const [isShowingAll, setIsShowingAll] = useState(false);
+  const visibleRowLimit = isShowingAll ? undefined : rowLimit;
+  const hasMoreRows =
+    !isLoading && rowLimit !== undefined && data.length > rowLimit;
+  const showAllButton = hasMoreRows && (
+    <ShowAllButton
+      total={data.length}
+      isShowingAll={isShowingAll}
+      onToggle={() => setIsShowingAll((current) => !current)}
+      isInsideCard={isInsideCard}
+    />
+  );
   // A cashier's new filter draws fresh rows instead of moving the old ones,
   // which the browser counts as the page jumping. A refresh keeps its rows.
   const [resultSet, setResultSet] = useState(filterKey);
@@ -178,7 +217,9 @@ export const DataTable = <TData extends RowData>({
             isGrouped={isCardGrouped || renderCard !== undefined}
             renderCard={renderCard}
             isRowActive={isRowActive}
+            rowLimit={visibleRowLimit}
           />
+          {showAllButton}
         </div>
         {footer ? (
           // Pinned like the queue's Hold to Start Work bar.
@@ -194,22 +235,26 @@ export const DataTable = <TData extends RowData>({
   }
 
   return (
-    <DataTableGrid
-      table={table}
-      isLoading={isLoading}
-      isStale={isStale}
-      resultSet={resultSet}
-      skeletonRowCount={skeletonRowCount}
-      skeletonLines={skeletonLines}
-      emptyIcon={emptyIcon}
-      emptyMessage={emptyMessage}
-      noMatch={noMatchState}
-      sortable={sortable}
-      getRowLink={getRowLink}
-      onRowOpen={onRowOpen}
-      isInsideCard={isInsideCard}
-      isRowActive={isRowActive}
-      footer={footer}
-    />
+    <>
+      <DataTableGrid
+        table={table}
+        isLoading={isLoading}
+        isStale={isStale}
+        resultSet={resultSet}
+        skeletonRowCount={skeletonRowCount}
+        skeletonLines={skeletonLines}
+        emptyIcon={emptyIcon}
+        emptyMessage={emptyMessage}
+        noMatch={noMatchState}
+        sortable={sortable}
+        getRowLink={getRowLink}
+        onRowOpen={onRowOpen}
+        isInsideCard={isInsideCard}
+        isRowActive={isRowActive}
+        rowLimit={visibleRowLimit}
+        footer={footer}
+      />
+      {showAllButton}
+    </>
   );
 };

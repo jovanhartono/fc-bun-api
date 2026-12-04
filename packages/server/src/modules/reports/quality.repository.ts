@@ -144,6 +144,7 @@ export const listQualityChecksByChecker = async (args: RangeArgs) => {
     .select({
       user_id: checks.checker_id,
       user_name: checker.name,
+      avatar_path: checker.avatar_path,
       checks: sql<number>`COUNT(*)::int`,
       days_checked: sql<number>`COUNT(DISTINCT ${checks.day})::int`,
       passes: sql<number>`(COUNT(*) FILTER (WHERE ${checks.passed}))::int`,
@@ -152,7 +153,7 @@ export const listQualityChecksByChecker = async (args: RangeArgs) => {
     })
     .from(checks)
     .innerJoin(checker, eq(checks.checker_id, checker.id))
-    .groupBy(checks.checker_id, checker.name)
+    .groupBy(checks.checker_id, checker.name, checker.avatar_path)
     .orderBy(desc(sql`COUNT(*)`), asc(checker.name));
 };
 
@@ -298,6 +299,7 @@ export const listQcRejects = ({
       order_code: ordersTable.code,
       order_service_id: ordersServicesTable.id,
       ...itemNameColumns,
+      service_id: servicesTable.id,
       service_name: servicesTable.name,
       store_code: storesTable.code,
       store_name: storesTable.name,

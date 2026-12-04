@@ -11,19 +11,14 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
-import type { QueryClient } from "@tanstack/react-query";
 
 import { DataTable } from "@/components/data-table";
 import type { DataTableColumnDef } from "@/components/data-table-features";
 import { Section } from "@/components/section";
 import { TextSkeleton } from "@/components/text-skeleton";
 import { Skeleton } from "@/components/ui/skeleton";
-import { QC_REJECTS_PAGE_SIZE, reportsQueries } from "@/features/reports/api";
-import type {
-  FetchQcRejectsQuery,
-  QcRejectItem,
-  QualityReport,
-} from "@/features/reports/api";
+import { reportsQueries } from "@/features/reports/api";
+import type { QcRejectItem, QualityReport } from "@/features/reports/api";
 import { useOpenCheckerSheet } from "@/features/reports/components/checker-sheet";
 import { useOpenComplaintsSheet } from "@/features/reports/components/complaints-sheet";
 import { ExportButton } from "@/features/reports/components/export-button";
@@ -34,13 +29,10 @@ import {
 } from "@/features/reports/components/needs-a-look";
 import type { NeedsALookItem } from "@/features/reports/components/needs-a-look";
 import { Pace, PersonName } from "@/features/reports/components/person-cells";
-import { QcPerDayChart } from "@/features/reports/components/qc-per-day-chart";
+import { QcPileChart } from "@/features/reports/components/qc-per-day-chart";
 import { useOpenQcRejectsSheet } from "@/features/reports/components/qc-rejects-sheet";
 import { BadCount } from "@/features/reports/components/tone-chip";
-import {
-  HelpHeader,
-  OpenArrow,
-} from "@/features/reports/components/workers-table";
+import { OpenArrow } from "@/features/reports/components/workers-table";
 import {
   csvFilename,
   downloadCsv,
@@ -80,7 +72,6 @@ interface QualityPanelProps {
 
 type ServiceRow = QualityReport["by_service"][number];
 type CheckerRow = QualityReport["by_checker"][number];
-type RangeQuery = Pick<FetchQcRejectsQuery, "from" | "to" | "store_id">;
 
 // An Item on the QC shelf longer than a working day is worth asking about.
 const PILE_FLAG_HOURS = 24;
@@ -110,7 +101,7 @@ const serviceColumns: DataTableColumnDef<ServiceRow>[] = [
     meta: { width: { percent: 40, minRem: 9 }, mobileCard: { slot: "title" } },
   },
   {
-    id: "processed",
+    accessorKey: "processed",
     header: "Processed",
     meta: {
       align: "right",
@@ -121,6 +112,9 @@ const serviceColumns: DataTableColumnDef<ServiceRow>[] = [
   },
   {
     id: "first_pass",
+    accessorFn: (row) =>
+      row.processed === 0 ? undefined : row.first_pass_rate,
+    sortUndefined: "last",
     header: "First-pass",
     meta: {
       align: "right",
@@ -133,7 +127,7 @@ const serviceColumns: DataTableColumnDef<ServiceRow>[] = [
         : percentFormatter.format(row.original.first_pass_rate),
   },
   {
-    id: "qc_rejects",
+    accessorKey: "qc_rejects",
     header: "QC rejects",
     meta: {
       align: "right",
@@ -143,7 +137,7 @@ const serviceColumns: DataTableColumnDef<ServiceRow>[] = [
     cell: ({ row }) => <BadCount bad={row.original.qc_rejects} />,
   },
   {
-    id: "complaints",
+    accessorKey: "complaints",
     header: "Complaints",
     meta: {
       align: "right",
@@ -190,6 +184,7 @@ interface CheckerNameProps {
 const CheckerName = ({ row, team }: CheckerNameProps) => (
   <PersonName
     name={row.user_name}
+    avatarUrl={row.avatar_url}
     detail={<OutlierLine flags={outlierFlags(row, team)} />}
   >
     {row.user_name}
@@ -241,7 +236,7 @@ const checkerColumnsFor = (
     footer: "Team",
   },
   {
-    id: "checks",
+    accessorKey: "checks",
     header: "Checks",
     meta: { align: "right", width: { percent: 10, minRem: 4.5 } },
     cell: ({ row }) => (
@@ -253,6 +248,7 @@ const checkerColumnsFor = (
   },
   {
     id: "pace",
+    accessorFn: (row) => row.per_day,
     header: "Pace",
     meta: { align: "right", width: { percent: 12, minRem: 5.5 } },
     cell: ({ row }) => (
@@ -265,8 +261,14 @@ const checkerColumnsFor = (
   },
   ...QUALITY_RATES.map((rate): DataTableColumnDef<CheckerRow> => ({
     id: rate.id,
-    header: () => <HelpHeader label={rate.label} help={rate.help} />,
-    meta: { align: "right", width: { percent: 15, minRem: 6 } },
+    accessorFn: (row) => rateOf(rate, row) ?? undefined,
+    sortUndefined: "last",
+    header: rate.label,
+    meta: {
+      align: "right",
+      width: { percent: 15, minRem: 6 },
+      help: rate.help,
+    },
     cell: ({ row }) => <Rate rate={rate} counts={row.original} />,
     footer: () => <Rate rate={rate} counts={team} isTeam />,
   })),
@@ -360,7 +362,7 @@ interface QcPerDaySectionProps {
 const QcPerDaySection = ({ data }: QcPerDaySectionProps) => (
   <Section id="quality-per-day" title="QC per Day">
     <div className="rounded-lg border bg-card p-4">
-      <QcPerDayChart rows={data.daily.rows} bucket={data.daily.bucket} />
+      <QcPileChart rows={data.daily.rows} bucket={data.daily.bucket} />
     </div>
   </Section>
 );
@@ -441,7 +443,7 @@ const qualityFlags = (data: QualityReport, now: number): NeedsALookItem[] => {
     });
   }
   // One line for everyone, so a Store full of self-passes doesn't bury the
-  // pile; the Checkers table says who.
+  // pile. It names them, since the Checkers table may hide them past its top 10.
   const selfCheckers = data.by_checker.filter((row) => row.self_checks > 0);
   if (selfCheckers.length > 0) {
     flags.push({
@@ -452,7 +454,7 @@ const qualityFlags = (data: QualityReport, now: number): NeedsALookItem[] => {
         selfCheckers.reduce((sum, row) => sum + row.self_checks, 0),
         "Item"
       )} they cleaned`,
-      after: " · see Checkers below",
+      after: ` · ${selfCheckers.map((row) => row.user_name).join(", ")}`,
     });
   }
   return flags;
@@ -595,31 +597,6 @@ const MistakesSection = ({ data }: MistakesSectionProps) => {
   );
 };
 
-const fetchAllQcRejects = async (
-  queryClient: QueryClient,
-  range: RangeQuery
-) => {
-  const fetchPage = (offset: number) =>
-    queryClient.fetchQuery(
-      reportsQueries.qcRejects({
-        ...range,
-        limit: QC_REJECTS_PAGE_SIZE,
-        offset,
-      })
-    );
-  const first = await fetchPage(0);
-  const items = [...first.items];
-  for (
-    let offset = QC_REJECTS_PAGE_SIZE;
-    offset < first.meta.total;
-    offset += QC_REJECTS_PAGE_SIZE
-  ) {
-    const page = await fetchPage(offset);
-    items.push(...page.items);
-  }
-  return items;
-};
-
 type QualitySummary = QualityReport["summary"]["current"];
 
 const SUMMARY_ROWS: [keyof QualitySummary, string][] = [
@@ -705,7 +682,7 @@ export const QualityPanel = ({ from, to, storeId }: QualityPanelProps) => {
   const exportMutation = useMutation({
     mutationFn: async (report: QualityReport) => ({
       report,
-      rejects: await fetchAllQcRejects(queryClient, range),
+      rejects: await queryClient.fetchQuery(reportsQueries.qcRejectsAll(range)),
     }),
     onSuccess: ({ report, rejects }) =>
       downloadCsv(
@@ -796,6 +773,9 @@ export const QualityPanel = ({ from, to, storeId }: QualityPanelProps) => {
               columns={checkerColumns}
               data={data.by_checker}
               emptyMessage="No quality checks in range."
+              sortable
+              initialSorting={[{ id: "checks", desc: true }]}
+              rowLimit={10}
               onRowOpen={handleOpenChecker}
               renderCard={(row) => (
                 <CheckerCard row={row} team={team} onOpen={handleOpenChecker} />
@@ -813,6 +793,8 @@ export const QualityPanel = ({ from, to, storeId }: QualityPanelProps) => {
                 columns={serviceColumns}
                 data={data.by_service}
                 emptyMessage="No Services processed in range."
+                sortable
+                initialSorting={[{ id: "processed", desc: true }]}
               />
             </div>
           </Section>

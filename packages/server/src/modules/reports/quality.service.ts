@@ -24,6 +24,7 @@ import type {
 import { complaintOutcome } from "@/schema/complaint";
 import type { ComplaintOutcome } from "@/schema/complaint";
 import { buildPaginationMeta, normalizePagination } from "@/utils/pagination";
+import { buildMediaUrl } from "@/utils/s3";
 
 interface QualitySummary {
   checks: number;
@@ -253,6 +254,7 @@ export const getQualityReport = async (query: GetReportRangeQuery) => {
     by_checker: current.checkers.map((row) => ({
       user_id: row.user_id,
       user_name: row.user_name,
+      avatar_url: buildMediaUrl(row.avatar_path),
       checks: row.checks,
       days_checked: row.days_checked,
       per_day: Number((row.checks / row.days_checked).toFixed(1)),

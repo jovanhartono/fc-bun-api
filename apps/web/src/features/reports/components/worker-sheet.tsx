@@ -19,6 +19,7 @@ import { OrderServiceDetail } from "@/features/orders/components/order-service-d
 import { reportsQueries } from "@/features/reports/api";
 import type { WorkerDetailReport } from "@/features/reports/api";
 import { KpiCard, KpiRow } from "@/features/reports/components/kpi-card";
+import { ServiceGroup } from "@/features/reports/components/service-group";
 import { HEAD_CLASS } from "@/features/reports/components/services-by-worker";
 import {
   ComplaintsChip,
@@ -130,7 +131,7 @@ export const WorkerFacts = ({ facts }: WorkerFactsProps) => (
 // line sheet's back button can bring the worker sheet up again.
 export const useOpenWorkerSheet = () => {
   const openSheet = useSheet((s) => s.openSheet);
-  return (target: WorkerSheetTarget) =>
+  return (target: WorkerSheetTarget, openServiceId?: number) =>
     openSheet({
       title: (
         <WorkerSheetTitle
@@ -140,7 +141,9 @@ export const useOpenWorkerSheet = () => {
         />
       ),
       description: `${target.storeName} · ${rangeLabel(target.from, target.to)}`,
-      content: () => <WorkerSheetContent target={target} />,
+      content: () => (
+        <WorkerSheetContent target={target} openServiceId={openServiceId} />
+      ),
     });
 };
 
@@ -260,29 +263,18 @@ export const ServicesTable = ({ services, topIds }: ServicesTableProps) => {
   );
 };
 
-interface ServiceCardProps {
-  name: string;
-  chip: React.ReactNode;
-  children: React.ReactNode;
-}
-
-// The Service heads its own card, as the Item heads the Order's Item card.
-const ServiceCard = ({ name, chip, children }: ServiceCardProps) => (
-  <div className="rounded-lg border bg-card px-3">
-    <div className="flex items-center justify-between gap-3 border-b py-2">
-      <p className="text-body font-medium">{name}</p>
-      {chip}
-    </div>
-    <ul className="divide-y">{children}</ul>
-  </div>
-);
-
 interface RejectCardsProps {
-  back: { label: string; onClick: () => void };
+  // Back from a reject reopens this sheet with that reject's Service open.
+  back: { label: string; onClick: (serviceId: number) => void };
+  openServiceId?: number;
   rejects: WorkerDetailReport["qc_rejects"];
 }
 
-export const RejectCards = ({ back, rejects }: RejectCardsProps) => {
+export const RejectCards = ({
+  back,
+  openServiceId,
+  rejects,
+}: RejectCardsProps) => {
   const openLineSheet = useOpenLineSheet();
   if (rejects.length === 0) {
     return (
@@ -292,10 +284,13 @@ export const RejectCards = ({ back, rejects }: RejectCardsProps) => {
   return (
     <div className="grid gap-2.5">
       {rejects.map((service) => (
-        <ServiceCard
+        <ServiceGroup
           key={service.service_id}
           name={service.service_name}
           chip={<QcChip rejects={service.rejects} checks={service.checks} />}
+          isOpenAtStart={
+            rejects.length === 1 || service.service_id === openServiceId
+          }
         >
           {service.items.map((item) => (
             <li key={`${item.order_service_id}-${item.rejected_at}`}>
@@ -304,7 +299,10 @@ export const RejectCards = ({ back, rejects }: RejectCardsProps) => {
                 onClick={() =>
                   openLineSheet(
                     { ...item, service_name: service.service_name },
-                    back
+                    {
+                      label: back.label,
+                      onClick: () => back.onClick(service.service_id),
+                    }
                   )
                 }
                 className={ROW_TAP}
@@ -322,7 +320,7 @@ export const RejectCards = ({ back, rejects }: RejectCardsProps) => {
               </button>
             </li>
           ))}
-        </ServiceCard>
+        </ServiceGroup>
       ))}
     </div>
   );
@@ -344,7 +342,7 @@ export const ComplaintCards = ({ complaints }: ComplaintCardsProps) => {
   return (
     <div className="grid gap-2.5">
       {complaints.map((service) => (
-        <ServiceCard
+        <ServiceGroup
           key={service.service_id}
           name={service.service_name}
           chip={
@@ -353,6 +351,7 @@ export const ComplaintCards = ({ complaints }: ComplaintCardsProps) => {
               finished={service.finished}
             />
           }
+          isOpenAtStart={complaints.length === 1}
         >
           {service.items.map((item) => {
             const outcome = COMPLAINT_OUTCOMES[item.outcome];
@@ -377,7 +376,7 @@ export const ComplaintCards = ({ complaints }: ComplaintCardsProps) => {
               </li>
             );
           })}
-        </ServiceCard>
+        </ServiceGroup>
       ))}
     </div>
   );
@@ -385,6 +384,7 @@ export const ComplaintCards = ({ complaints }: ComplaintCardsProps) => {
 
 interface WorkerSheetContentProps {
   target: WorkerSheetTarget;
+  openServiceId?: number;
 }
 
 const FACT_LABELS = ["Days worked", "Services", "Per day worked", "QC rejects"];
@@ -407,7 +407,10 @@ export const WorkerSheetPlaceholder = () => (
   </div>
 );
 
-const WorkerSheetContent = ({ target }: WorkerSheetContentProps) => {
+const WorkerSheetContent = ({
+  target,
+  openServiceId,
+}: WorkerSheetContentProps) => {
   const openWorkerSheet = useOpenWorkerSheet();
   const query = useQuery(
     reportsQueries.workerDetail({
@@ -449,8 +452,9 @@ const WorkerSheetContent = ({ target }: WorkerSheetContentProps) => {
         <RejectCards
           back={{
             label: target.userName,
-            onClick: () => openWorkerSheet(target),
+            onClick: (serviceId) => openWorkerSheet(target, serviceId),
           }}
+          openServiceId={openServiceId}
           rejects={data.qc_rejects}
         />
       </Section>

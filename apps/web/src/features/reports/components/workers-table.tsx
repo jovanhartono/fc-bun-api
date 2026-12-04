@@ -194,6 +194,7 @@ const columnsFor = <T extends TableRow>(
 ): DataTableColumnDef<T>[] => [
   {
     id: "user_name",
+    accessorFn: (row) => row.user_name,
     header: "Worker",
     meta: { width: { percent: 40, minRem: 14 } },
     cell: ({ row }) => (
@@ -202,6 +203,7 @@ const columnsFor = <T extends TableRow>(
   },
   {
     id: "services",
+    accessorFn: (row) => row.services_processed,
     header: "Services",
     meta: { align: "right", width: { percent: 18, minRem: 6 } },
     cell: ({ row }) => (
@@ -210,6 +212,8 @@ const columnsFor = <T extends TableRow>(
   },
   {
     id: "pace",
+    accessorFn: (row) => row.per_day_worked ?? undefined,
+    sortUndefined: "last",
     header: "Pace",
     meta: { align: "right", width: { percent: 14, minRem: 5.5 } },
     cell: ({ row }) => (
@@ -221,26 +225,26 @@ const columnsFor = <T extends TableRow>(
   },
   {
     id: "qc_rejects",
-    header: () => (
-      <HelpHeader
-        label="QC rejects"
-        help="QC checks sent back on Items this worker cleaned. One Item can be sent back more than once."
-      />
-    ),
-    meta: { align: "right", width: { percent: 12, minRem: 5 } },
+    accessorFn: (row) => row.qc_rejects,
+    header: "QC rejects",
+    meta: {
+      align: "right",
+      width: { percent: 12, minRem: 5 },
+      help: "QC checks sent back on Items this worker cleaned. One Item can be sent back more than once.",
+    },
     cell: ({ row }) => (
       <BadCount bad={row.original.qc_rejects} total={row.original.qc_checks} />
     ),
   },
   {
     id: "complaints",
-    header: () => (
-      <HelpHeader
-        label="Complaints"
-        help="Complaints on Services this worker cleaned that passed QC."
-      />
-    ),
-    meta: { align: "right", width: { percent: 12, minRem: 5.5 } },
+    accessorFn: (row) => row.complaints,
+    header: "Complaints",
+    meta: {
+      align: "right",
+      width: { percent: 12, minRem: 5.5 },
+      help: "Complaints on Services this worker cleaned that passed QC.",
+    },
     cell: ({ row }) => (
       <BadCount
         bad={row.original.complaints}
@@ -322,6 +326,9 @@ const WorkerList = <T extends TableRow>({
       emptyIcon={UserGroupIcon}
       columns={columns}
       data={rows}
+      sortable
+      initialSorting={[{ id: "services", desc: true }]}
+      rowLimit={10}
       onRowOpen={onOpen}
       isInsideCard={isInsideCard}
       renderCard={(row) => (

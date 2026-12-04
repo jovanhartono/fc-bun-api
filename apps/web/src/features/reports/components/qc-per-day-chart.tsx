@@ -8,33 +8,43 @@ import type { ChartSeries } from "@/features/reports/components/report-chart";
 import { numberFormatter } from "@/features/reports/utils/format";
 import { QC_COLORS } from "@/features/reports/utils/palette";
 
-interface QcDayRow {
+interface CheckDayRow {
   label: string;
-  // Left out on a checker's own chart, where only their checks show.
-  arrived?: number;
   passes: number;
   qc_rejects: number;
 }
 
-interface QcPerDayChartProps {
-  rows: QcDayRow[];
-  bucket: "day" | "week";
+interface PileDayRow extends CheckDayRow {
+  arrived: number;
+}
+
+type ChartBucket = "day" | "week";
+
+interface CheckerChecksChartProps {
+  rows: CheckDayRow[];
+  bucket: ChartBucket;
+}
+
+interface QcPileChartProps {
+  rows: PileDayRow[];
+  bucket: ChartBucket;
 }
 
 const count = (value: number) => numberFormatter.format(value);
 
-// Arrivals on the QC shelf beside the checks made: a grey bar taller than its
-// neighbour is a day the pile grew.
-export const QcPerDayChart = ({ rows, bucket }: QcPerDayChartProps) => {
+const axisCount = (value: number) =>
+  value < 0 ? `−${count(-value)}` : count(value);
+
+const signedCount = (value: number) =>
+  value > 0 ? `+${count(value)}` : axisCount(value);
+
+// A checker's own chart: their passes and QC rejects stacked.
+export const CheckerChecksChart = ({
+  rows,
+  bucket,
+}: CheckerChecksChartProps) => {
   const axis = dateAxis(bucket);
   const labels = rows.map((row) => row.label);
-  const hasArrivals = rows.some((row) => row.arrived !== undefined);
-  const arrived: ChartSeries = {
-    key: "arrived",
-    name: "Arrived",
-    color: QC_COLORS.arrived,
-    values: rows.map((row) => row.arrived ?? 0),
-  };
   const checked: ChartSeries[] = [
     {
       key: "passes",
@@ -49,34 +59,66 @@ export const QcPerDayChart = ({ rows, bucket }: QcPerDayChartProps) => {
       values: rows.map((row) => row.qc_rejects),
     },
   ];
-  const shown = hasArrivals ? [arrived, ...checked] : checked;
 
   return (
     <ReportChart
       labels={labels}
       axis={axis}
-      groups={hasArrivals ? [[arrived], checked] : [checked]}
+      groups={[checked]}
       formatAxis={count}
       head={(index) => {
-        const checks = checked.reduce((sum, s) => sum + valueAt(s, index), 0);
-        const pile = valueAt(arrived, index) - checks;
-        const parts = headParts(shown, index, count);
         const day = index === null ? null : axis.title(labels[index]);
-        return hasArrivals
-          ? {
-              label: day ?? "Pile",
-              value: `${pile > 0 ? "+" : ""}${count(pile)}`,
-              unit: "Items",
-              caption: "Arrived minus checked",
-              parts,
-            }
-          : {
-              label: day ?? "Checks",
-              value: count(checks),
-              caption: day === null ? undefined : "Checks",
-              parts,
-            };
+        return {
+          label: day ?? "Checks",
+          value: count(checked.reduce((sum, s) => sum + valueAt(s, index), 0)),
+          caption: day === null ? undefined : "Checks",
+          parts: headParts(checked, index, count),
+        };
       }}
+    />
+  );
+};
+
+// How much the pile on the QC shelf grew (red, up) or shrank (green, down) each
+// day: Items that arrived minus Items checked.
+export const QcPileChart = ({ rows, bucket }: QcPileChartProps) => {
+  const axis = dateAxis(bucket);
+  const labels = rows.map((row) => row.label);
+  const arrived = rows.map((row) => row.arrived);
+  const checks = rows.map((row) => row.passes + row.qc_rejects);
+  const net = rows.map((_, i) => arrived[i] - checks[i]);
+  const pile: ChartSeries[] = [
+    {
+      key: "grew",
+      name: "Grew",
+      color: QC_COLORS.grew,
+      values: net.map((value) => Math.max(value, 0)),
+    },
+    {
+      key: "shrank",
+      name: "Shrank",
+      color: QC_COLORS.shrank,
+      values: net.map((value) => Math.min(value, 0)),
+    },
+  ];
+
+  return (
+    <ReportChart
+      labels={labels}
+      axis={axis}
+      groups={[pile]}
+      formatAxis={axisCount}
+      hasData={arrived.some((value, i) => value + checks[i] > 0)}
+      head={(index) => ({
+        label: index === null ? "Pile" : axis.title(labels[index]),
+        value: signedCount(pile.reduce((sum, s) => sum + valueAt(s, index), 0)),
+        unit: "Items",
+        caption:
+          index === null
+            ? "Arrived minus checked"
+            : `${count(arrived[index])} arrived · ${count(checks[index])} checked`,
+        parts: headParts(pile, index, signedCount),
+      })}
     />
   );
 };
